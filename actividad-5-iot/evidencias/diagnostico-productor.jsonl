@@ -1,0 +1,8 @@
+{"estado": "intento", "utc": "2026-11-26T14:51:27.141462+00:00", "id": "diagnostico-d83d9931:sim-1:0", "corrida": "diagnostico-d83d9931", "sensor": "sim-1", "origen": "simulado", "fecha_utc": "2026-11-26T14:51:27.141441+00:00", "temperatura_c": 61, "cpu_pct": 30}
+{"estado": "intento", "utc": "2026-11-26T14:51:27.141853+00:00", "id": "diagnostico-d83d9931:sim-2:1", "corrida": "diagnostico-d83d9931", "sensor": "sim-2", "origen": "simulado", "fecha_utc": "2026-11-26T14:51:27.141842+00:00", "temperatura_c": 85, "cpu_pct": 72}
+{"estado": "intento", "utc": "2026-11-26T14:51:27.144212+00:00", "id": "diagnostico-d83d9931:sim-3:2", "corrida": "diagnostico-d83d9931", "sensor": "sim-3", "origen": "simulado", "fecha_utc": "2026-11-26T14:51:27.144202+00:00", "temperatura_c": 999, "cpu_pct": 20}
+{"estado": "intento", "utc": "2026-11-26T14:51:27.144427+00:00", "id": "diagnostico-d83d9931:sim-1:0", "corrida": "diagnostico-d83d9931", "sensor": "sim-1", "origen": "simulado", "fecha_utc": "2026-11-26T14:51:27.141441+00:00", "temperatura_c": 61, "cpu_pct": 30}
+{"estado": "confirmado", "utc": "2026-11-26T14:51:27.790316+00:00", "id": "diagnostico-d83d9931:sim-1:0", "particion": 0, "offset": 0, "error": null}
+{"estado": "confirmado", "utc": "2026-11-26T14:51:27.793049+00:00", "id": "diagnostico-d83d9931:sim-1:0", "particion": 0, "offset": 1, "error": null}
+{"estado": "confirmado", "utc": "2026-11-26T14:51:27.796148+00:00", "id": "diagnostico-d83d9931:sim-3:2", "particion": 1, "offset": 0, "error": null}
+{"estado": "confirmado", "utc": "2026-11-26T14:51:27.796371+00:00", "id": "diagnostico-d83d9931:sim-2:1", "particion": 2, "offset": 0, "error": null}

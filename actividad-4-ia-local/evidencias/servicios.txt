@@ -1,0 +1,3 @@
+﻿NAME                               IMAGE                                   COMMAND               SERVICE      CREATED              STATUS                        PORTS
+infb6074-actividad4-ollama-1       ollama/ollama:0.40.18                   "/bin/ollama serve"   ollama       5 minutes ago        Up 5 minutes (healthy)        11434/tcp
+infb6074-actividad4-open-webui-1   ghcr.io/open-webui/open-webui:v0.13.5   "bash start.sh"       open-webui   About a minute ago   Up About a minute (healthy)   127.0.0.1:3000->8080/tcp

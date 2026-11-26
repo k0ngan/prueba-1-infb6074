@@ -1,0 +1,3 @@
+ Container infb6074-a5-productor-run-ff0f4533715a Creating 
+ Container infb6074-a5-productor-run-ff0f4533715a Created 
+%4|1795704687.249|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:9092/1: Broker: Coordinator load in progress: retrying

@@ -1,0 +1,62 @@
+name: infb6074-actividad4
+services:
+  ollama:
+    image: ollama/ollama:0.40.18
+    gpus: all
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_CONTEXT_LENGTH: "8192"
+      OLLAMA_KEEP_ALIVE: 10m
+      OLLAMA_NUM_PARALLEL: "1"
+    volumes:
+      - modelos:/root/.ollama
+    healthcheck:
+      test: [CMD, ollama, list]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.13.5
+    depends_on:
+      ollama:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:8080"
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      ENABLE_OPENAI_API: "false"
+      OFFLINE_MODE: "true"
+      HF_HUB_OFFLINE: "1"
+      ENABLE_WEB_SEARCH: "false"
+      ENABLE_TITLE_GENERATION: "false"
+      ENABLE_FOLLOW_UP_GENERATION: "false"
+      ENABLE_TAGS_GENERATION: "false"
+      ENABLE_API_KEYS: "true"
+      ENABLE_SIGNUP: "false"
+      WEBUI_ADMIN_EMAIL: ${WEBUI_ADMIN_EMAIL:-}
+      WEBUI_ADMIN_PASSWORD: ${WEBUI_ADMIN_PASSWORD:-}
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:-}
+    volumes:
+      - webui:/app/backend/data
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 30
+
+  cliente:
+    build: .
+    profiles: [cliente]
+    environment:
+      MODELO: sachasayan/interimlabs-huihui-qwen3.5-4b-abliterated:q4_k_m
+      WEBUI_ADMIN_EMAIL: ${WEBUI_ADMIN_EMAIL:-}
+      WEBUI_ADMIN_PASSWORD: ${WEBUI_ADMIN_PASSWORD:-}
+      WEBUI_API_KEY: ${WEBUI_API_KEY:-}
+    volumes:
+      - ./evidencias:/evidencias
+
+volumes:
+  modelos:
+  webui:

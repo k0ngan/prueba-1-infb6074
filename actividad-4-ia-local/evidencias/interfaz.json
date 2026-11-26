@@ -1,0 +1,23 @@
+[
+  {
+    "prompt": "Explica en dos frases qué aísla un contenedor Docker.",
+    "modelo": "sachasayan/interimlabs-huihui-qwen3.5-4b-abliterated:q4_k_m",
+    "http": 200,
+    "respuesta": "Pensando durante 2 segundos\n\nUn contenedor Docker aísla una aplicación del resto del sistema operativo, permitiendo ejecutarla en un entorno portable y aislado. Esto asegura que la aplicación funcione de la misma manera en cualquier entorno, ya que todos sus dependencias están empaquetadas dentro del contenedor.",
+    "url": "http://127.0.0.1:3000/c/a81af761-aa0d-4f2a-afd2-8621ceb5c8c4"
+  },
+  {
+    "prompt": "Resume en dos frases cómo un volumen Docker conserva archivos al recrear un contenedor.",
+    "modelo": "sachasayan/interimlabs-huihui-qwen3.5-4b-abliterated:q4_k_m",
+    "http": 200,
+    "respuesta": "Pensando durante 1 segundos\n\nLos volúmenes de Docker almacenan los datos en un directorio compartido que persiste incluso cuando se elimina o se recrea un contenedor. Cuando se crea un volumen, Docker crea un archivo o directorio en el sistema de archivos del host que puede ser compartido entre varios contenedores. Al recrear un contenedor, los datos del volumen permanecen intactos y pueden ser accedidos nuevamente por el nuevo contenedor.",
+    "url": "http://127.0.0.1:3000/c/badd3133-7ab5-4b53-a7dd-73cde5039f15"
+  },
+  {
+    "prompt": "Devuelve solo un objeto JSON con las claves \"servicio\" y \"puerto\" para un servicio Ollama en el puerto 11434.",
+    "modelo": "sachasayan/interimlabs-huihui-qwen3.5-4b-abliterated:q4_k_m",
+    "http": 200,
+    "respuesta": "Pensando durante 1 segundos\njson\nPlegar\nGuardar\nCopiar\n1\n2\n3\n4\n⌄\n{\n  \"servicio\": \"Ollama\",\n  \"puerto\": 11434\n}",
+    "url": "http://127.0.0.1:3000/c/ba57347a-c3ce-4241-abed-3d4ac37c2453"
+  }
+]

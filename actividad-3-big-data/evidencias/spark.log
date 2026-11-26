@@ -1,0 +1,50 @@
+ Container infb6074-a3-medicion Creating 
+ Container infb6074-a3-medicion Created 
+26/11/26 14:57:30 INFO SparkContext: Running Spark version 3.5.8
+26/11/26 14:57:30 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/11/26 14:57:30 INFO SparkContext: Java version 17.0.17
+26/11/26 14:57:31 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/11/26 14:57:31 INFO ResourceUtils: ==============================================================
+26/11/26 14:57:31 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/11/26 14:57:31 INFO ResourceUtils: ==============================================================
+26/11/26 14:57:31 INFO SparkContext: Submitted application: INFB6074 telemetría histórica
+26/11/26 14:57:31 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/11/26 14:57:31 INFO ResourceProfile: Limiting resource is cpu
+26/11/26 14:57:31 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/11/26 14:57:31 INFO SecurityManager: Changing view acls to: spark
+26/11/26 14:57:31 INFO SecurityManager: Changing modify acls to: spark
+26/11/26 14:57:31 INFO SecurityManager: Changing view acls groups to: 
+26/11/26 14:57:31 INFO SecurityManager: Changing modify acls groups to: 
+26/11/26 14:57:31 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark; groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY
+26/11/26 14:57:31 INFO Utils: Successfully started service 'sparkDriver' on port 36473.
+26/11/26 14:57:31 INFO SparkEnv: Registering MapOutputTracker
+26/11/26 14:57:31 INFO SparkEnv: Registering BlockManagerMaster
+26/11/26 14:57:31 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/11/26 14:57:31 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/11/26 14:57:31 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/11/26 14:57:31 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-329a35fe-1216-4ee8-b505-999ced8f174d
+26/11/26 14:57:31 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/11/26 14:57:31 INFO SparkEnv: Registering OutputCommitCoordinator
+26/11/26 14:57:32 INFO Executor: Starting executor ID driver on host 901b5eef1ca5
+26/11/26 14:57:32 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/11/26 14:57:32 INFO Executor: Java version 17.0.17
+26/11/26 14:57:32 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/11/26 14:57:32 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@6d320779 for default.
+26/11/26 14:57:32 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 35135.
+26/11/26 14:57:32 INFO NettyBlockTransferService: Server created on 901b5eef1ca5:35135
+26/11/26 14:57:32 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/11/26 14:57:32 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 901b5eef1ca5, 35135, None)
+26/11/26 14:57:32 INFO BlockManagerMasterEndpoint: Registering block manager 901b5eef1ca5:35135 with 434.4 MiB RAM, BlockManagerId(driver, 901b5eef1ca5, 35135, None)
+26/11/26 14:57:32 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 901b5eef1ca5, 35135, None)
+26/11/26 14:57:32 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 901b5eef1ca5, 35135, None)
+26/11/26 14:57:33 WARN MetricsConfig: Cannot locate configuration: tried hadoop-metrics2-s3a-file-system.properties,hadoop-metrics2.properties
+CORRIDA {"corrida": "muestra-f5f3e38d", "objeto": "muestra.csv", "repeticion": 0, "filas": 6, "validas": 3, "invalidas": 2, "duplicados": 1, "inicio_utc": "2026-11-26T14:57:32.357977+00:00", "fin_utc": "2026-11-26T14:57:39.903731+00:00", "lectura_s": 4.086860732999412, "limpieza_s": 1.2136338710006385, "agregacion_escritura_s": 2.234397195999918, "total_s": 7.5348917999999685, "filas_s": 0.7962954424906308}
+CORRIDA {"corrida": "n100000-r1-f5f3e38d", "objeto": "lote-100000.csv", "repeticion": 1, "filas": 100000, "validas": 97073, "invalidas": 1917, "duplicados": 1010, "inicio_utc": "2026-11-26T14:57:41.510012+00:00", "fin_utc": "2026-11-26T14:57:42.997301+00:00", "lectura_s": 0.546462819998851, "limpieza_s": 0.5847582589995, "agregacion_escritura_s": 0.3537239400011458, "total_s": 1.4849450189994968, "filas_s": 67342.56064738103}
+CORRIDA {"corrida": "n1000000-r1-f5f3e38d", "objeto": "lote-1000000.csv", "repeticion": 1, "filas": 1000000, "validas": 970735, "invalidas": 19154, "duplicados": 10111, "inicio_utc": "2026-11-26T14:57:42.997715+00:00", "fin_utc": "2026-11-26T14:57:48.894267+00:00", "lectura_s": 2.120768257000236, "limpieza_s": 3.2635222139997495, "agregacion_escritura_s": 0.5097121310009243, "total_s": 5.89400260200091, "filas_s": 169663.99025010908}
+CORRIDA {"corrida": "n10000-r1-f5f3e38d", "objeto": "lote-10000.csv", "repeticion": 1, "filas": 10000, "validas": 9705, "invalidas": 194, "duplicados": 101, "inicio_utc": "2026-11-26T14:57:48.895221+00:00", "fin_utc": "2026-11-26T14:57:49.698273+00:00", "lectura_s": 0.14161781999973755, "limpieza_s": 0.30660528500084183, "agregacion_escritura_s": 0.352244111998516, "total_s": 0.8004672169990954, "filas_s": 12492.703995410846}
+CORRIDA {"corrida": "n100000-r2-f5f3e38d", "objeto": "lote-100000.csv", "repeticion": 2, "filas": 100000, "validas": 97073, "invalidas": 1917, "duplicados": 1010, "inicio_utc": "2026-11-26T14:57:49.698664+00:00", "fin_utc": "2026-11-26T14:57:50.835052+00:00", "lectura_s": 0.38289867599996796, "limpieza_s": 0.4724292709997826, "agregacion_escritura_s": 0.278651771001023, "total_s": 1.1339797180007736, "filas_s": 88184.99873728058}
+CORRIDA {"corrida": "n1000000-r2-f5f3e38d", "objeto": "lote-1000000.csv", "repeticion": 2, "filas": 1000000, "validas": 970735, "invalidas": 19154, "duplicados": 10111, "inicio_utc": "2026-11-26T14:57:50.835408+00:00", "fin_utc": "2026-11-26T14:57:55.490216+00:00", "lectura_s": 1.9744995829987602, "limpieza_s": 2.252373694000198, "agregacion_escritura_s": 0.4262172870003269, "total_s": 4.653090563999285, "filas_s": 214910.9255979127}
+CORRIDA {"corrida": "n10000-r2-f5f3e38d", "objeto": "lote-10000.csv", "repeticion": 2, "filas": 10000, "validas": 9705, "invalidas": 194, "duplicados": 101, "inicio_utc": "2026-11-26T14:57:55.490563+00:00", "fin_utc": "2026-11-26T14:57:56.068306+00:00", "lectura_s": 0.12023286799922062, "limpieza_s": 0.2119421909992525, "agregacion_escritura_s": 0.24375617100122327, "total_s": 0.5759312299996964, "filas_s": 17363.184142671464}
+CORRIDA {"corrida": "n100000-r3-f5f3e38d", "objeto": "lote-100000.csv", "repeticion": 3, "filas": 100000, "validas": 97073, "invalidas": 1917, "duplicados": 1010, "inicio_utc": "2026-11-26T14:57:56.068649+00:00", "fin_utc": "2026-11-26T14:57:57.175570+00:00", "lectura_s": 0.40832870099984575, "limpieza_s": 0.40646519099936995, "agregacion_escritura_s": 0.28975675600122486, "total_s": 1.1045506480004406, "filas_s": 90534.55374004734}
+CORRIDA {"corrida": "n1000000-r3-f5f3e38d", "objeto": "lote-1000000.csv", "repeticion": 3, "filas": 1000000, "validas": 970735, "invalidas": 19154, "duplicados": 10111, "inicio_utc": "2026-11-26T14:57:57.176022+00:00", "fin_utc": "2026-11-26T14:58:01.788715+00:00", "lectura_s": 1.9938433169991185, "limpieza_s": 2.243096846001208, "agregacion_escritura_s": 0.37378822899881925, "total_s": 4.610728391999146, "filas_s": 216885.47122733775}
+CORRIDA {"corrida": "n10000-r3-f5f3e38d", "objeto": "lote-10000.csv", "repeticion": 3, "filas": 10000, "validas": 9705, "invalidas": 194, "duplicados": 101, "inicio_utc": "2026-11-26T14:58:01.789049+00:00", "fin_utc": "2026-11-26T14:58:02.334711+00:00", "lectura_s": 0.1056710649991146, "limpieza_s": 0.17685534700103744, "agregacion_escritura_s": 0.2613556599990261, "total_s": 0.5438820719991782, "filas_s": 18386.33872089667}

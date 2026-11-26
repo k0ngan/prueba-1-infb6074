@@ -1,0 +1,4 @@
+# Nada de conversión de fin de línea. Las evidencias son el registro de una
+# corrida y se versionan byte a byte, igual que salieron. Sin esta regla Git
+# clasifica los PDF de informe como texto y los corrompe al clonar en Windows.
+* -text

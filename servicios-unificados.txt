@@ -1,0 +1,8 @@
+﻿NAME                            IMAGE                                                                                 COMMAND                  SERVICE      CREATED         STATUS                   PORTS
+infb6074-prueba1-consumidor-1   infb6074-a5-consumidor                                                                "python iot.py consu…"   consumidor   3 minutes ago   Up 3 minutes             
+infb6074-prueba1-kafka-1        apache/kafka:4.2.0                                                                    "/__cacert_entrypoin…"   kafka        3 minutes ago   Up 3 minutes (healthy)   127.0.0.1:19092->19092/tcp
+infb6074-prueba1-minio-1        infb6074-a3-minio                                                                     "minio server /datos"    minio        3 minutes ago   Up 3 minutes             
+infb6074-prueba1-ollama-1       ollama/ollama:0.40.18                                                                 "/bin/ollama serve"      ollama       3 minutes ago   Up 3 minutes (healthy)   11434/tcp
+infb6074-prueba1-open-webui-1   ghcr.io/open-webui/open-webui:v0.13.5                                                 "bash start.sh"          open-webui   3 minutes ago   Up 3 minutes (healthy)   127.0.0.1:3000->8080/tcp
+infb6074-prueba1-panel-1        infb6074-a5-panel                                                                     "streamlit run panel…"   panel        3 minutes ago   Up 3 minutes             127.0.0.1:8501->8501/tcp
+infb6074-prueba1-postgres-1     postgres:16@sha256:07abc3f43c9395b0bdbbab36bc25ddb0e8d83cd4fcafb5fb7d6abe14ff156dd8   "docker-entrypoint.s…"   postgres     3 minutes ago   Up 3 minutes (healthy)   5432/tcp

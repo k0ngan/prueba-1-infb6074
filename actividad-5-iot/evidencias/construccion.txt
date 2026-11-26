@@ -1,0 +1,100 @@
+﻿docker :  Image infb6074-a5-productor Building 
+En línea: 3 Carácter: 1
++ docker compose --progress plain --profile manual build consumidor pan ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Image infb6074-a5-productor Building :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Image infb6074-a5-consumidor Building 
+ Image infb6074-a5-panel Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.59kB 0.0s done
+#1 DONE 0.0s
+
+#2 [panel internal] load build definition from Dockerfile
+#2 DONE 0.0s
+
+#2 [consumidor internal] load build definition from Dockerfile
+#2 transferring dockerfile: 184B 0.0s done
+#2 DONE 0.0s
+
+#3 [panel internal] load metadata for docker.io/library/python:3.12.13-slim-bookworm
+#3 DONE 1.6s
+
+#4 [consumidor internal] load .dockerignore
+#4 transferring context: 74B done
+#4 DONE 0.1s
+
+#5 [productor internal] load build context
+#5 transferring context: 91B done
+#5 DONE 0.1s
+
+#6 [panel 1/5] FROM docker.io/library/python:3.12.13-slim-bookworm@sha256:4766d8b510c428e595d74b9cc5bbb2fae8e26316fffb4adc89908d79aacd58a2
+#6 resolve docker.io/library/python:3.12.13-slim-bookworm@sha256:4766d8b510c428e595d74b9cc5bbb2fae8e26316fffb4adc89908d79aacd58a2 0.1s done
+#6 DONE 0.1s
+
+#7 [consumidor 4/5] RUN pip install --no-cache-dir -r requirements.txt
+#7 CACHED
+
+#8 [consumidor 2/5] WORKDIR /app
+#8 CACHED
+
+#9 [consumidor 3/5] COPY requirements.txt .
+#9 CACHED
+
+#10 [consumidor 5/5] COPY iot.py panel.py .
+#10 CACHED
+
+#11 [panel] exporting to image
+#11 exporting layers
+#11 exporting layers done
+#11 exporting manifest sha256:3a6c7b5b18305b3ed7df090ae747b462dc42cbf02da67de35ba20ff596c0aa3a 0.0s done
+#11 exporting config sha256:a5ca0effc66dccb8f332bbe63da5781ee8bd931ec4057b1392affa00745c50a4
+#11 exporting config sha256:a5ca0effc66dccb8f332bbe63da5781ee8bd931ec4057b1392affa00745c50a4 0.1s done
+#11 exporting attestation manifest sha256:928c44cd2fe318b70ba7b017e8be80640274c9b9023236885320fa7c2f0b474f
+#11 exporting attestation manifest sha256:928c44cd2fe318b70ba7b017e8be80640274c9b9023236885320fa7c2f0b474f 0.6s done
+#11 exporting manifest list sha256:4941b6b89f73db5cfaef569b513b1ca33d9c8c34c6355ecc60c12771c1efca75
+#11 exporting manifest list sha256:4941b6b89f73db5cfaef569b513b1ca33d9c8c34c6355ecc60c12771c1efca75 0.4s done
+#11 naming to docker.io/library/infb6074-a5-panel:latest
+#11 naming to docker.io/library/infb6074-a5-panel:latest 0.1s done
+#11 unpacking to docker.io/library/infb6074-a5-panel:latest
+#11 unpacking to docker.io/library/infb6074-a5-panel:latest 0.2s done
+#11 DONE 2.0s
+
+#12 [consumidor] exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:c9af80a043134db29efc77c1fee94ed973d47a6067c0f3fa848ffa42dd84c642 0.1s done
+#12 exporting config sha256:2752e3d64f40d101ee54e3958fbca2dd374a891ed2420f7cfefd53f15323cc71 0.0s done
+#12 exporting attestation manifest sha256:676e93a438d88659df376b8dbdfc322963b2f081765ed70bd7da6567f9aa2250 0.6s done
+#12 exporting manifest list sha256:a4d84e82829a58068e319ca88b2bd780c2f463a64eacc0065da960abd433f289 0.4s done
+#12 naming to docker.io/library/infb6074-a5-consumidor:latest 0.1s done
+#12 unpacking to docker.io/library/infb6074-a5-consumidor:latest 0.2s done
+#12 ...
+
+#13 [productor] exporting to image
+#13 exporting layers done
+#13 exporting manifest sha256:99e3e18d3dfa499767e4d0c61d221a1846690c4f5bcd16a16df3773d0c7a1eca 0.0s done
+#13 exporting config sha256:0f703d61b5abbf07c6b696bccee1a26029f52516622b42261c194fb81b809971 0.1s done
+#13 exporting attestation manifest sha256:ce9395a85d77fafc7c18aa0550cd5c4972958c659dfdbc917b4311656dcd68f7 0.5s done
+#13 exporting manifest list sha256:18baa19e2362eb29d831fd95efff7ad69cfa5843cfcb0bbb823f9186a97d192f 0.5s done
+#13 naming to docker.io/library/infb6074-a5-productor:latest 0.1s done
+#13 unpacking to docker.io/library/infb6074-a5-productor:latest 0.2s done
+#13 DONE 2.1s
+
+#12 [consumidor] exporting to image
+#12 DONE 2.1s
+
+#14 [panel] resolving provenance for metadata file
+#14 ...
+
+#15 [consumidor] resolving provenance for metadata file
+#15 DONE 0.5s
+
+#16 [productor] resolving provenance for metadata file
+#16 DONE 0.2s
+
+#14 [panel] resolving provenance for metadata file
+#14 DONE 0.5s
+ Image infb6074-a5-consumidor Built 
+ Image infb6074-a5-panel Built 
+ Image infb6074-a5-productor Built 

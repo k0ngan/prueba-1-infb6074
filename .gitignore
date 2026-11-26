@@ -1,0 +1,10 @@
+# Configuración local con contraseñas. Sólo se versiona el .env.example de cada actividad.
+.env
+
+# Entorno virtual del recolector de temperaturas de la Actividad 5.
+.venv/
+
+__pycache__/
+
+# Captura en vivo del recolector: se regenera al volver a correrlo.
+actividad-5-iot/evidencias/pc-hm-en-vivo.jsonl

@@ -1,0 +1,13 @@
+services:
+  ollama:
+    networks: [ia]
+  open-webui:
+    networks: [ia]
+  cliente:
+    networks: [ia]
+    image: infb6074-actividad4-cliente
+networks:
+  ia:
+volumes:
+  modelos: {name: infb6074-actividad4_modelos, external: true}
+  webui: {name: infb6074-actividad4_webui, external: true}

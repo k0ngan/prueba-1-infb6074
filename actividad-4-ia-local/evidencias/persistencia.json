@@ -1,0 +1,29 @@
+﻿{
+    "despues":  {
+                    "ollama":  "3926473af78d674c4de5147535c537ca605733734baf64587237d589cb491979",
+                    "modelo":  "sachasayan/interimlabs-huihui-qwen3.5-4b-abliterated:q4_k_m    227beb231126    2.7 GB    9 minutes ago    ",
+                    "volumen_modelos":  "infb6074-actividad4_modelos",
+                    "volumen_webui":  "infb6074-actividad4_webui",
+                    "sha256_manifiesto_local":  "59701b7c49ebe98d63da0daf21b1888bd032a05924413c3c7584d78dac558c1b",
+                    "webui":  "4480b8a42ab2b264da64ccb0f0b85e75e243bd42fa6b004ebc46bbee3499d36d"
+                },
+    "antes":  {
+                  "ollama":  "0350ec41f86def9d03d959a5379225df96b21d245892f509619bd51f170e408e",
+                  "modelo":  "sachasayan/interimlabs-huihui-qwen3.5-4b-abliterated:q4_k_m    227beb231126    2.7 GB    9 minutes ago    ",
+                  "volumen_modelos":  "infb6074-actividad4_modelos",
+                  "volumen_webui":  "infb6074-actividad4_webui",
+                  "sha256_manifiesto_local":  "59701b7c49ebe98d63da0daf21b1888bd032a05924413c3c7584d78dac558c1b",
+                  "webui":  "d53268de1cebb551474821e92bdc1d0f9660bd551e348e399f6e69b198cf484c"
+              },
+    "consulta":  {
+                     "inicio_utc":  "2026-11-26T14:28:42.174777+00:00",
+                     "fin_utc":  "2026-11-26T14:29:39.625094+00:00",
+                     "modelo":  "sachasayan/interimlabs-huihui-qwen3.5-4b-abliterated:q4_k_m",
+                     "http":  200,
+                     "latencia_s":  57.450295,
+                     "modelo_respuesta":  "sachasayan/interimlabs-huihui-qwen3.5-4b-abliterated:q4_k_m",
+                     "respuesta":  "Un contenedor Docker aísla un proceso ejecútase nun espazo de memoria propio, asegurando que non interferise coa execución de outros procesos.  \nGestiona o sistema de arquivos e os ports de rede de forma independente, garantizando que cada servizo teña os recursos que necesita.",
+                     "tokens_salida":  63,
+                     "tokens_por_s":  1.097
+                 }
+}

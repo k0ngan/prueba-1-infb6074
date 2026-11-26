@@ -1,0 +1,83 @@
+{
+  "eventos": [
+    {
+      "id": "diagnostico-d83d9931:sim-1:0",
+      "corrida": "diagnostico-d83d9931",
+      "sensor": "sim-1",
+      "origen": "simulado",
+      "fecha_utc": "2026-11-26T14:51:27.141441+00:00",
+      "fecha_hm_utc": null,
+      "procesado_utc": "2026-11-26T14:51:27.804261+00:00",
+      "temperatura_c": 61.0,
+      "cpu_pct": 30.0,
+      "alerta": 0,
+      "latencia_ms": 662.8199999999999
+    },
+    {
+      "id": "diagnostico-d83d9931:sim-2:1",
+      "corrida": "diagnostico-d83d9931",
+      "sensor": "sim-2",
+      "origen": "simulado",
+      "fecha_utc": "2026-11-26T14:51:27.141842+00:00",
+      "fecha_hm_utc": null,
+      "procesado_utc": "2026-11-26T14:51:27.871776+00:00",
+      "temperatura_c": 85.0,
+      "cpu_pct": 72.0,
+      "alerta": 1,
+      "latencia_ms": 729.934
+    }
+  ],
+  "entregas": [
+    {
+      "orden": 1,
+      "id": "diagnostico-d83d9931:sim-1:0",
+      "corrida": "diagnostico-d83d9931",
+      "particion": 0,
+      "offset": 0,
+      "procesa_utc": "2026-11-26T14:51:27.804261+00:00",
+      "estado": "procesado",
+      "error": null
+    },
+    {
+      "orden": 2,
+      "id": "diagnostico-d83d9931:sim-1:0",
+      "corrida": "diagnostico-d83d9931",
+      "particion": 0,
+      "offset": 1,
+      "procesa_utc": "2026-11-26T14:51:27.852266+00:00",
+      "estado": "duplicado",
+      "error": null
+    },
+    {
+      "orden": 3,
+      "id": "diagnostico-d83d9931:sim-2:1",
+      "corrida": "diagnostico-d83d9931",
+      "particion": 2,
+      "offset": 0,
+      "procesa_utc": "2026-11-26T14:51:27.871776+00:00",
+      "estado": "procesado",
+      "error": null
+    },
+    {
+      "orden": 4,
+      "id": "diagnostico-d83d9931:sim-3:2",
+      "corrida": "diagnostico-d83d9931",
+      "particion": 1,
+      "offset": 0,
+      "procesa_utc": "2026-11-26T14:51:27.886645+00:00",
+      "estado": "rechazado",
+      "error": "Medici\u00f3n fuera del rango de temperatura_c"
+    }
+  ],
+  "corrida": "diagnostico-d83d9931",
+  "confirmados": [
+    "diagnostico-d83d9931:sim-1:0",
+    "diagnostico-d83d9931:sim-2:1",
+    "diagnostico-d83d9931:sim-3:2"
+  ],
+  "pendientes": [
+    "diagnostico-d83d9931:sim-3:2"
+  ],
+  "no_confirmados": [],
+  "fases": {}
+}

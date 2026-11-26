@@ -1,0 +1,2 @@
+﻿NAME                                                           ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              
+sachasayan/interimlabs-huihui-qwen3.5-4b-abliterated:q4_k_m    227beb231126    3.2 GB    100% GPU     8192       llamacpp    9 minutes from now    

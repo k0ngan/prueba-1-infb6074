@@ -1,0 +1,2 @@
+﻿NETWORK ID     NAME                          DRIVER    SCOPE
+7a06b2ed2985   infb6074-actividad4_default   bridge    local

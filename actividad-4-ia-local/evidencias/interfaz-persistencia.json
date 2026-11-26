@@ -1,0 +1,8 @@
+{
+  "login": true,
+  "chats": [
+    "http://127.0.0.1:3000/c/a81af761-aa0d-4f2a-afd2-8621ceb5c8c4",
+    "http://127.0.0.1:3000/c/badd3133-7ab5-4b53-a7dd-73cde5039f15",
+    "http://127.0.0.1:3000/c/ba57347a-c3ce-4241-abed-3d4ac37c2453"
+  ]
+}

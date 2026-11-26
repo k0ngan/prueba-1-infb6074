@@ -1,0 +1,5 @@
+
+GROUP           TOPIC                 PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+termico-a5-v1   telemetria.termica.v1 0          2009            2009            0               rdkafka-57f10f24-c2c4-41e1-811d-794182d5f15d /172.30.0.4     rdkafka
+termico-a5-v1   telemetria.termica.v1 1          2001            2001            0               rdkafka-57f10f24-c2c4-41e1-811d-794182d5f15d /172.30.0.4     rdkafka
+termico-a5-v1   telemetria.termica.v1 2          2001            2001            0               rdkafka-57f10f24-c2c4-41e1-811d-794182d5f15d /172.30.0.4     rdkafka

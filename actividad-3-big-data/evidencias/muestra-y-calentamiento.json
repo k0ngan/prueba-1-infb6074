@@ -1,0 +1,34 @@
+[
+  {
+    "corrida": "muestra-f5f3e38d",
+    "objeto": "muestra.csv",
+    "repeticion": 0,
+    "filas": 6,
+    "validas": 3,
+    "invalidas": 2,
+    "duplicados": 1,
+    "inicio_utc": "2026-11-26T14:57:32.357977+00:00",
+    "fin_utc": "2026-11-26T14:57:39.903731+00:00",
+    "lectura_s": 4.086860732999412,
+    "limpieza_s": 1.2136338710006385,
+    "agregacion_escritura_s": 2.234397195999918,
+    "total_s": 7.5348917999999685,
+    "filas_s": 0.7962954424906308
+  },
+  {
+    "corrida": "calentamiento-f5f3e38d",
+    "objeto": "lote-10000.csv",
+    "repeticion": 0,
+    "filas": 10000,
+    "validas": 9705,
+    "invalidas": 194,
+    "duplicados": 101,
+    "inicio_utc": "2026-11-26T14:57:39.903850+00:00",
+    "fin_utc": "2026-11-26T14:57:41.504287+00:00",
+    "lectura_s": 0.3973161159992742,
+    "limpieza_s": 0.5727475260009669,
+    "agregacion_escritura_s": 0.6273168709994934,
+    "total_s": 1.5973805129997345,
+    "filas_s": 6260.249150793078
+  }
+]

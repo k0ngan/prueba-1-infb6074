@@ -1,0 +1,11 @@
+{
+  "inicio_utc": "2026-11-26T14:24:32.755633+00:00",
+  "fin_utc": "2026-11-26T14:24:34.211978+00:00",
+  "modelo": "sachasayan/interimlabs-huihui-qwen3.5-4b-abliterated:q4_k_m",
+  "http": 200,
+  "latencia_s": 1.456303,
+  "modelo_respuesta": "sachasayan/interimlabs-huihui-qwen3.5-4b-abliterated:q4_k_m",
+  "respuesta": "Un contenedor Docker aísla procesos y recursos dentro dunha imaxe autónoma, asegurando que cada servizo corre sen interferencias. Isto permite que varios contedores xistan na mesma máquina de xeito independente, usando seus propios namespaces e cgroups para xestionar o CPU, memoria e outros recursos.",
+  "tokens_salida": 64,
+  "tokens_por_s": 43.947
+}

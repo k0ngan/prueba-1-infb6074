@@ -1,0 +1,8 @@
+name: infb6074-prueba1
+include:
+  - path: [./actividad-3-big-data/compose.yaml, ./volumenes-a3.yaml]
+    project_directory: ./actividad-3-big-data
+  - path: [./actividad-4-ia-local/compose.yaml, ./volumenes-a4.yaml]
+    project_directory: ./actividad-4-ia-local
+  - path: [./actividad-5-iot/compose.yaml, ./volumenes-a5.yaml]
+    project_directory: ./actividad-5-iot

@@ -1,0 +1,59 @@
+﻿docker :  Image infb6074-actividad4-cliente Building 
+En línea: 5 Carácter: 1
++ docker compose --progress plain build cliente 2>&1 | Out-File -Encodi ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Image infb6074...iente Building :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+#1 [internal] load local bake definitions
+#1 reading from stdin 609B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 220B 0.0s done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/python:3.13.12-slim-bookworm
+#3 DONE 0.8s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 32B
+#4 transferring context: 73B 1.5s done
+#4 DONE 3.2s
+
+#5 [internal] load build context
+#5 transferring context: 6.39kB done
+#5 DONE 0.1s
+
+#6 [1/5] FROM docker.io/library/python:3.13.12-slim-bookworm@sha256:a58daefb915e1e03ad48f3ca4df8832065412c5c35cacb9d39f4229184de12b6
+#6 resolve docker.io/library/python:3.13.12-slim-bookworm@sha256:a58daefb915e1e03ad48f3ca4df8832065412c5c35cacb9d39f4229184de12b6
+#6 resolve docker.io/library/python:3.13.12-slim-bookworm@sha256:a58daefb915e1e03ad48f3ca4df8832065412c5c35cacb9d39f4229184de12b6 0.5s done
+#6 DONE 0.5s
+
+#7 [2/5] WORKDIR /app
+#7 CACHED
+
+#8 [3/5] COPY requirements.txt .
+#8 CACHED
+
+#9 [4/5] RUN pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [5/5] COPY cliente.py .
+#10 DONE 1.9s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 0.2s done
+#11 exporting manifest sha256:34a16465d9c82e100e1f4ab60a6bb2c45c077aee15daf9cb79c07c82ec010e9c 0.0s done
+#11 exporting config sha256:8d25fcaff510e386d038b6060f9e14cac5110fd7102f14e4e18f63b379aedda0 0.0s done
+#11 exporting attestation manifest sha256:1bd03e803cc918108d6a2b85d432d41906c06f9cd63b382ba0f76777c9e2b1aa
+#11 exporting attestation manifest sha256:1bd03e803cc918108d6a2b85d432d41906c06f9cd63b382ba0f76777c9e2b1aa 0.0s done
+#11 exporting manifest list sha256:52508a75b0f6507a2cb352e14832ab348836cfe854cb37e2089f06f91cd46132 0.0s done
+#11 naming to docker.io/library/infb6074-actividad4-cliente:latest done
+#11 unpacking to docker.io/library/infb6074-actividad4-cliente:latest 0.0s done
+#11 DONE 0.4s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+ Image infb6074-actividad4-cliente Built 

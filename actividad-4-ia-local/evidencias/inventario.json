@@ -1,0 +1,25 @@
+{
+    "utc":  "2026-11-26T14:19:21.7974000Z",
+    "cpu":  {
+                "Name":  "AMD Ryzen 7 5700X 8-Core Processor             ",
+                "NumberOfCores":  8,
+                "NumberOfLogicalProcessors":  16
+            },
+    "windows":  {
+                    "Caption":  "Microsoft Windows 11 Pro",
+                    "Version":  "10.0.26200",
+                    "OSArchitecture":  "64 bits",
+                    "TotalVisibleMemorySize":  16676172,
+                    "FreePhysicalMemory":  455564
+                },
+    "docker_recursos":  "8273465344 16 x86_64",
+    "gpu":  "NVIDIA GeForce RTX 3070, 621.40, 8192 MiB, 6797 MiB",
+    "disco_c_libre_bytes":  231782621184,
+    "docker":  "29.9.3",
+    "compose":  "Docker Compose version v5.7.1",
+    "cliente_imagen":  "sha256:d99d0013369ce4ca3d0fa7df45f120b49d1617c8d950761b680c253e97e6fa74",
+    "modelo":  [
+                   "NAME                                                           ID              SIZE      MODIFIED       ",
+                   "sachasayan/interimlabs-huihui-qwen3.5-4b-abliterated:q4_k_m    227beb231126    2.7 GB    36 seconds ago    "
+               ]
+}

@@ -1,0 +1,17 @@
+services:
+  minio:
+    networks: [lote]
+    image: infb6074-a3-minio
+  postgres:
+    networks: [lote]
+  generar:
+    networks: [lote]
+    image: infb6074-a3-generar
+  spark:
+    networks: [lote]
+    image: infb6074-a3-spark
+networks:
+  lote:
+volumes:
+  objetos: {name: infb6074-a3_objetos, external: true}
+  sql: {name: infb6074-a3_sql, external: true}

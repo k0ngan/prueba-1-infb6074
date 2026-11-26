@@ -1,0 +1,17 @@
+services:
+  kafka:
+    networks: [iot]
+  consumidor:
+    networks: [iot]
+    image: infb6074-a5-consumidor
+  panel:
+    networks: [iot]
+    image: infb6074-a5-panel
+  productor:
+    networks: [iot]
+    image: infb6074-a5-productor
+networks:
+  iot:
+volumes:
+  kafka: {name: infb6074-a5_kafka, external: true}
+  datos: {name: infb6074-a5_datos, external: true}

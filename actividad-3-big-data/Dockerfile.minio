@@ -1,0 +1,7 @@
+FROM golang:1.24.8-bookworm AS builder
+WORKDIR /src
+ADD https://codeload.github.com/minio/minio/tar.gz/9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a /tmp/minio.tgz
+RUN tar -xzf /tmp/minio.tgz --strip-components=1 && CGO_ENABLED=0 GOMAXPROCS=2 go build -p 2 -trimpath -o /out/minio .
+FROM debian:bookworm-slim
+COPY --from=builder /out/minio /usr/local/bin/minio
+ENTRYPOINT ["minio"]

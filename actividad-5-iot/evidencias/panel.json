@@ -1,0 +1,14 @@
+{
+  "corrida": "hm-demo-1795705037436",
+  "primera": [
+    "Telemetría HM por SSH y sensores simulados · refresco cada 2 s",
+    "2026-11-26T14:57:25 UTC",
+    "hm_ssh: 2 eventos · simulado: 4502 eventos"
+  ],
+  "segunda": [
+    "Telemetría HM por SSH y sensores simulados · refresco cada 2 s",
+    "2026-11-26T14:57:28 UTC",
+    "hm_ssh: 3 eventos · simulado: 4502 eventos"
+  ],
+  "valor": "64.0 °C"
+}

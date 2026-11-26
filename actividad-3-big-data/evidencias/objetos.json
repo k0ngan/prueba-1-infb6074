@@ -1,0 +1,30 @@
+[
+  {
+    "objeto": "muestra.csv",
+    "filas": 6,
+    "bytes": 307,
+    "etag": "\"5d5ce1ae408d246273ba2141d2e776a6\"",
+    "semilla": 42
+  },
+  {
+    "objeto": "lote-10000.csv",
+    "filas": 10000,
+    "bytes": 565364,
+    "etag": "\"a2b4049e280c027a19efc6874a1c8893\"",
+    "semilla": 42
+  },
+  {
+    "objeto": "lote-100000.csv",
+    "filas": 100000,
+    "bytes": 5753974,
+    "etag": "\"febd04cc9d8e7d47bee25e2d1a924fe2\"",
+    "semilla": 42
+  },
+  {
+    "objeto": "lote-1000000.csv",
+    "filas": 1000000,
+    "bytes": 58537578,
+    "etag": "\"b437a5ba5b43e89fb4e4883be8037148-7\"",
+    "semilla": 42
+  }
+]
