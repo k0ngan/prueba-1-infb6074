@@ -1,0 +1,229 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{utem}
+\input{datos/acinco}
+
+\setrotulo{Actividad 5}
+\settitulo{Arquitectura reactiva e IoT}
+\setbajada{Telemetría térmica sobre Kafka, con reacción observable y recuperación del consumidor}
+\setpeso{30\,\% de la consolidación}
+
+\begin{document}
+\utemportada
+
+\section{Caso, contrato y diseño}
+
+Operación necesita dos cosas que una consulta periódica no entrega: enterarse de un
+incidente térmico cuando ocurre, y distinguir «este equipo está bien» de «hace rato
+que no sé nada de este equipo». Lo segundo importa tanto como lo primero, porque un
+sensor callado se parece a un sensor tranquilo.
+
+El flujo mezcla medición real y simulada a propósito. El anfitrión \dato{HM} aporta
+la temperatura del paquete de CPU leyendo \ruta{x86\_pkg\_temp} y el uso de CPU con
+dos lecturas de \ruta{/proc/stat}, por SSH de sólo lectura. \dato{Mi PC} aporta la
+temperatura de la RTX 3070 por NVIDIA SMI y el uso de CPU por \ruta{GetSystemTimes}
+de Windows. A eso se suman \dato{tres dispositivos simulados} que permiten provocar
+anomalías a voluntad, cosa que con hardware real no se puede hacer sin dañarlo.
+
+\begin{cuadro}{Contrato del evento. Esquema estable, con identificador único por
+evento y marcas separadas de adquisición y de procesamiento.}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+\rowcolor{utemazul}\cabecera{Campo} & \cabecera{Tipo} & \cabecera{Para qué está}\\
+\midrule
+\rowcolor{utemsuave}\ruta{id} & texto & Único por evento: \ruta{corrida:sensor:secuencia}. Permite detectar duplicados y comparar conjuntos tras un reinicio\\
+\ruta{corrida} & texto & Aísla cada experimento; evita contaminar offsets entre corridas\\
+\rowcolor{utemsuave}\ruta{sensor} & texto & Clave de partición de Kafka: preserva el orden por dispositivo\\
+\ruta{origen} & enumerado & \ruta{hm\_ssh}, \ruta{pc\_gpu} o \ruta{simulado}; se valida contra la lista\\
+\rowcolor{utemsuave}\ruta{fecha\_utc} & ISO 8601 UTC & Momento de adquisición. En HM se asigna al recibir la lectura\\
+\ruta{fecha\_hm\_utc} & ISO 8601 UTC & Reloj del equipo remoto, registrado aparte para no mezclar relojes\\
+\rowcolor{utemsuave}\ruta{temperatura\_c} & decimal & Variable de la regla de alerta\\
+\ruta{cpu\_pct} & decimal & Segunda variable, para contexto de carga\\
+\bottomrule
+\end{tabularx}
+\end{cuadro}
+
+Los sensores simulados emiten entre 45 y 75\,°C y entre 15 y 70\,\% de CPU en
+régimen normal, con anomalías deterministas por sobre el umbral. La \dato{regla de
+alerta} es didáctica y explícita: se marca alerta desde \acincoUmbral\,°C. Una
+lectura real se marca \dato{vencida} pasados \acincoVencimiento{} s sin
+actualización, y ese estado se muestra en el panel junto al valor. Los rangos y el
+umbral son supuestos de simulación, no recomendaciones de seguridad ni de operación
+real.
+
+\begin{figurautem}{Arquitectura de la Actividad 5. Diagrama propio: dos fuentes
+reales y tres simuladas, transporte persistente, reacción y panel que lee de la
+base y no del consumidor.}
+\begin{tikzpicture}[node distance=7mm and 21mm]
+  \node[bloque,text width=23mm] (hm) {HM por SSH\\\textcolor{utemgris}{paquete de CPU}};
+  \node[bloque,below=of hm,text width=23mm] (pc) {Mi PC\\\textcolor{utemgris}{GPU y CPU}};
+  \node[bloqueverde,below=of pc,text width=23mm] (sim) {3 simulados\\\textcolor{utemgris}{con anomalías}};
+  \node[bloque,right=of pc,text width=20mm] (prod) {Productor\\Python};
+  \node[almacen,right=of prod,text width=22mm] (kafka) {Kafka KRaft\\\textcolor{utemgris}{\acincoParticiones{} particiones}};
+  \node[bloque,right=of kafka,text width=21mm] (cons) {Consumidor\\\textcolor{utemgris}{valida y marca}};
+  \node[almacen,below=11mm of cons,text width=21mm] (db) {SQLite WAL};
+  \node[bloquefuerte,left=of db,text width=21mm] (panel) {Streamlit\\\textcolor{white}{cada 2 s}};
+  \draw[flujo] (hm.east) -- ++(6mm,0) |- (prod.west);
+  \draw[flujo] (pc) -- (prod);
+  \draw[flujoverde] (sim.east) -- ++(6mm,0) |- (prod.west);
+  \draw[flujo] (prod) -- (kafka) node[etiqueta,midway,above,align=center] {clave\\= sensor};
+  \draw[flujo] (kafka) -- (cons) node[etiqueta,midway,above,align=center] {grupo\\estable};
+  \draw[flujo] (cons) -- (db) node[etiqueta,midway,right,align=left] {persiste antes\\del commit};
+  \draw[flujo] (db) -- (panel) node[etiqueta,midway,above] {SELECT};
+  \begin{scope}[on background layer]
+    \node[zona,fit=(kafka)(cons)(db)(panel)] (z) {};
+  \end{scope}
+  \node[zonarotulo,above=2pt of z.north,anchor=south] {Contenedores en red privada de Compose};
+\end{tikzpicture}
+\end{figurautem}
+
+El broker es Apache Kafka 4.2.0 en modo \dato{KRaft}, sin ZooKeeper. Declara tres
+listeners: interno \ruta{kafka:9092} para los contenedores, del anfitrión
+\ruta{127.0.0.1:19092} para el recolector que corre en Windows, y de controlador
+\ruta{kafka:9093}. El topic \ruta{\acincoTopic} tiene \acincoParticiones{}
+particiones y replicación \acincoReplicacion{}, con retención de siete días sobre un
+volumen propio. El orden que importa aquí es el de cada dispositivo, y eso lo
+preserva usar el sensor como clave de partición: Kafka garantiza orden dentro de una
+partición, no entre particiones.
+
+\begin{limite}[Qué no da esta configuración]
+Un solo broker con replicación \acincoReplicacion{} \textbf{no} aporta redundancia.
+El experimento evalúa la recuperación del \textit{consumidor}, no la tolerancia a
+falla del broker. Tampoco se afirma procesamiento exactamente una vez: el consumidor
+persiste en SQLite antes de confirmar el offset, de modo que una caída entre ambos
+pasos reentrega el evento; el identificador único evita que esa reentrega duplique
+la alerta y el dato visibles.
+\end{limite}
+
+\section{Verificación funcional}
+
+La regla se probó primero con un conjunto pequeño de resultados conocidos. El
+diagnóstico inyectó un evento normal de \acincoDiagNormalTemp\,°C, que no generó
+alerta, y una anomalía de \acincoDiagAlertaTemp\,°C, que sí la generó: de
+\acincoDiagEventos{} eventos procesados salió \acincoDiagAlertas{} alerta, la
+esperada. También se inyectó un JSON con una temperatura imposible, que el
+consumidor registró como rechazo con su motivo y cuyo offset confirmó después de
+guardar ese rechazo, sin detener el resto del flujo.
+
+Las lecturas reales se tomaron de los dos equipos en la misma corrida: HM entregó
+\acincoLecturasHM{} lecturas entre \acincoTempHMMin{} y \acincoTempHMMax\,°C, y Mi
+PC \acincoLecturasPC{} lecturas de GPU entre \acincoTempPCMin{} y
+\acincoTempPCMax\,°C. Se comprobó además que el conjunto de identificadores
+confirmados por Kafka coincide exactamente con el de los procesados y persistidos.
+
+\begin{cuadro}{Dos observaciones del panel separadas en el tiempo, tomadas del
+mismo tablero en vivo. La temperatura de HM cambia entre ambas y la de la GPU no.}
+\begin{tabularx}{\linewidth}{@{}lllX@{}}
+\toprule
+\rowcolor{utemazul}\cabecera{Observación} & \cabecera{HM} & \cabecera{GPU} & \cabecera{Marca UTC}\\
+\midrule
+\acincoCuadroPanel
+\bottomrule
+\end{tabularx}
+\end{cuadro}
+
+\begin{figurautem}{Panel en vivo, dos estados del mismo tablero. A la izquierda la
+lectura está dentro de su ventana de vigencia; a la derecha el panel la marca
+\textit{vencida} al pasar \acincoVencimiento{} s sin actualización, que es la
+segunda cosa que operación necesita ver. El panel se refresca cada 2 s leyendo
+SQLite, no al consumidor.}
+\includegraphics[width=0.49\linewidth]{figuras/a5-panel-1.png}\hfill
+\includegraphics[width=0.49\linewidth]{figuras/a5-panel-vencido.png}
+\end{figurautem}
+
+\section{Experimento y comparación de tasas}
+
+Se ejecutaron \dato{dos tasas agregadas}, 5 y 20 eventos/s, con \dato{dos corridas
+independientes por tasa} de 60 s de generación cada una, más una corrida de
+recuperación. Cada corrida usa su propio identificador para no contaminar offsets.
+La latencia mide desde la adquisición simulada hasta el procesamiento; el p95 se
+calcula por rango más próximo. La tasa efectiva usa confirmaciones del productor
+durante la generación, y el rendimiento usa únicos procesados contando también el
+drenaje posterior, que son dos cosas distintas.
+
+\begin{cuadro}{Registro experimental de la Actividad 5. Cinco corridas reales;
+«Ev./s» es la tasa efectiva medida y la última fila es la prueba de falla.}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrrlr@{}}
+\toprule
+\rowcolor{utemazul}\cabecera{Corrida} & \cabecera{Obj.} & \cabecera{Ev./s} & \cabecera{Conf.} & \cabecera{Únicos} & \cabecera{Dup.} & \cabecera{Pend.} & \cabecera{Mediana/p95 (ms)} & \cabecera{Alertas}\\
+\midrule
+\acincoCuadroCorridas
+\bottomrule
+\end{tabularx}
+\end{cuadro}
+
+\begin{hallazgo}[Integridad en las cinco corridas]
+Sobre \acincoTotalConfirmados{} eventos confirmados se procesaron
+\acincoTotalConfirmados{} únicos, con \dato{\acincoTotalDuplicados{} duplicados} y
+\dato{\acincoTotalPendientes{} pendientes}: cobertura del 100\,\% en todas las
+corridas, incluida la de falla. Se emitieron \acincoTotalAlertas{} alertas. La
+cobertura compara conjuntos de identificadores, no conteos, que es lo que permite
+afirmar que no se perdió ni se duplicó ningún evento concreto.
+\end{hallazgo}
+
+\begin{figurautem}{p95 de latencia por tasa. Cada punto verde es una de las dos
+repeticiones; la barra es su media.}
+\includegraphics[width=\linewidth]{figuras/a5-tasas.png}
+\end{figurautem}
+
+La mediana casi no se mueve entre tasas: \acincoMedianaCinco{} ms a 5 eventos/s y
+\acincoMedianaVeinte{} ms a 20 eventos/s. El p95 sí, y mucho:
+\acincoPNoventaycincoCinco{} ms frente a \acincoPNoventaycincoVeinte{} ms. El
+resultado es contraintuitivo sólo en apariencia: de las dos corridas a 5 eventos/s,
+una quedó en \acincoMejorPNoventaycincoCinco{} ms y la otra en
+\acincoPeorPNoventaycincoCinco{} ms, porque coincidió con la construcción de
+imágenes y arrastró esa cola. Es decir, el p95 alto de la tasa baja mide contención
+del equipo, no la tasa. Con dos repeticiones por tasa no se puede separar una cosa
+de la otra, y por eso se informa el rango en vez de un promedio limpio.
+
+\section{Interrupción y recuperación controlada}
+
+Con broker y productor activos, se detuvo \dato{sólo el consumidor} durante 25 s y
+se siguió generando. Al ordenar el reinicio había \dato{\acincoPendientesReinicio{}
+identificadores} confirmados por Kafka y aún sin procesar. El consumidor volvió con
+el mismo topic, el mismo grupo y la misma salida persistente, sin borrar offsets.
+
+\begin{figurautem}{Atraso por identificador durante la prueba de falla: confirmados
+por Kafka menos procesados por el consumidor. La franja verde es la ventana en que
+el consumidor estuvo detenido.}
+\includegraphics[width=\linewidth]{figuras/a5-recuperacion.png}
+\end{figurautem}
+
+\begin{hallazgo}[Se recuperó todo, y se midió cuánto tardó]
+Drenar los \acincoPendientesReinicio{} pendientes tomó
+\dato{\acincoRecuperacionSeg{} s} desde el reinicio. La corrida terminó con
+cobertura 100\,\%, cero pendientes y cero duplicados sobre
+\acincoRecuperacionConfirmados{} eventos. El costo de la pausa queda en el p95 de
+esa corrida, que sube a \acincoRecuperacionPNoventaycinco{} s: la acumulación se
+paga en latencia, no en pérdida. Reanudar desde offsets persistentes es lo que hace
+posible ese resultado; el atraso por identificador y el \textit{lag} de Kafka por
+partición se registraron por separado porque no son la misma medida.
+\end{hallazgo}
+
+\begin{cuadro}{Picos de CPU y memoria por contenedor durante la ventana
+experimental.}
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+\rowcolor{utemazul}\cabecera{Servicio} & \cabecera{Pico de CPU} & \cabecera{Pico de memoria}\\
+\midrule
+\acincoCuadroRecursos
+\bottomrule
+\end{tabularx}
+\end{cuadro}
+
+\begin{limite}[Qué faltaría para una instalación real]
+Este experimento cubre la caída del consumidor con un broker único. Una instalación
+real necesitaría replicación mayor que \acincoReplicacion{}, varios consumidores en
+el mismo grupo para repartir particiones, alerta por pérdida de comunicación con el
+broker y control de acceso sobre el topic. Nada de eso se midió aquí y no se afirma.
+\end{limite}
+
+\fuentes{%
+\href{https://kafka.apache.org/42/getting-started/docker/}{Kafka 4.2 en Docker} ·
+\href{https://kafka.apache.org/documentation/}{Kafka: documentación} ·
+\href{https://docs.confluent.io/kafka-clients/python/current/overview.html}{Cliente Python de Kafka} ·
+\href{https://docs.streamlit.io/develop/api-reference/execution-flow/st.fragment}{Streamlit: refresco por fragmento} ·
+\href{https://www.sqlite.org/wal.html}{SQLite en modo WAL} ·
+\href{https://www.reactivemanifesto.org/}{The Reactive Manifesto}.
+Código, contrato, scripts y evidencias en \ruta{actividad-5-iot/}.}
+
+\end{document}

@@ -1,0 +1,219 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{utem}
+\input{datos/acuatro}
+
+\setrotulo{Actividad 4}
+\settitulo{Docker e IA local como servicio}
+\setbajada{Ollama y Open WebUI en red privada, con cliente propio y autenticación verificada}
+\setpeso{25\,\% de la consolidación}
+
+\begin{document}
+\utemportada
+
+\section{Objetivo, inventario y selección}
+
+Se construyó un servicio interno de inferencia que no sale del equipo: una interfaz
+gráfica para consultarlo a mano y un cliente programático compatible con el
+protocolo de OpenAI para consultarlo desde código. No se entrenó ningún modelo; lo
+que se diseña y se mide es la infraestructura que lo sirve.
+
+\begin{cuadro}{Inventario del equipo y del entorno de contenedores, registrado por
+el propio laboratorio en \ruta{evidencias/inventario.json}.}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\rowcolor{utemazul}\cabecera{Recurso} & \cabecera{Valor registrado}\\
+\midrule
+\rowcolor{utemsuave}Sistema operativo & \acuatroSO{}, 64 bits\\
+Procesador & \acuatroCPU{} · \acuatroNucleos{} núcleos y \acuatroHilos{} hilos\\
+\rowcolor{utemsuave}RAM del anfitrión & \acuatroRAMTotal{} GiB visibles, \acuatroRAMLibre{} GiB libres al inventariar\\
+Recursos de Docker & \acuatroDockerRAM{} GiB y \acuatroDockerCPU{} CPU lógicas asignadas a la VM Linux\\
+\rowcolor{utemsuave}GPU & \acuatroGPU{}, controlador \acuatroGPUDriver{}, \acuatroVRAMTotal{} de VRAM\\
+Disco libre & \acuatroDiscoLibre{} GiB en C:\\
+\rowcolor{utemsuave}Docker & Engine \acuatroDocker{} · Compose \acuatroCompose{}\\
+\bottomrule
+\end{tabularx}
+\end{cuadro}
+
+El equipo tiene GPU, así que se declara \dato{ejecución con GPU} y se verifica: la
+VRAM observada durante la inferencia confirma que los pesos quedaron en la tarjeta
+y no en RAM. El modelo elegido es \ruta{\acuatroModelo}, de 4,21 mil millones de
+parámetros, cuantización Q4\_K\_M y licencia Apache 2.0 según su ficha oficial. El
+GGUF ocupa 2,71 GB, lo que cabe con holgura en los \acuatroVRAMTotal{} de la
+tarjeta; el contexto se acotó a \acuatroContexto{} tokens para dejar margen al caché
+de claves y valores. La licencia permite el uso académico sin restricción adicional.
+
+\begin{limite}[Qué significa que la RAM libre fuera \acuatroRAMLibre{} GiB]
+El anfitrión estaba casi sin memoria libre al inventariar. Eso no invalida las
+mediciones, porque la inferencia se resolvió en VRAM, pero sí explica por qué no se
+probó mayor concurrencia: ampliar el contexto o mantener secuencias simultáneas
+habría competido por memoria del sistema. El ensayo no midió esa capacidad.
+\end{limite}
+
+\section{Despliegue, red y persistencia}
+
+\begin{figurautem}{Arquitectura de la Actividad 4. Diagrama propio: Ollama nunca
+publica puerto, Open WebUI sólo se expone en loopback y el cliente ejerce las dos
+rutas, una protegida y otra interna.}
+\begin{tikzpicture}[diagrama, node distance=11mm and 18mm]
+  \node[bloque] (nav) {Navegador\\\textcolor{utemgris}{del anfitrión}};
+  \node[bloque,right=of nav] (webui) {Open WebUI\\\texttt{:8080}\\\textcolor{utemgris}{valida Bearer}};
+  \node[bloque,right=of webui] (ollama) {Ollama\\\texttt{:11434}\\\textcolor{utemgris}{inferencia}};
+  \node[bloqueverde,below=of webui] (cli) {Cliente Python\\\textcolor{utemgris}{imagen propia}};
+  \node[almacen,right=14mm of ollama,text width=17mm] (vol) {\ruta{modelos}};
+  \node[almacen,below=of vol,text width=17mm] (volw) {\ruta{webui}};
+  \draw[flujo] (nav) -- (webui) node[etiqueta,midway,above] {127.0.0.1:3000};
+  \draw[flujo] (webui) -- (ollama) node[etiqueta,midway,above] {DNS de Compose};
+  \draw[flujo] (cli) -- (webui) node[etiqueta,midway,left] {\ruta{/api/v1}};
+  \draw[flujoverde] (cli) -| (ollama) node[etiqueta,pos=0.28,below] {\ruta{/v1} interna, sin clave};
+  \draw[flujo] (ollama) -- (vol);
+  \draw[flujo] (webui.east) -- ++(6mm,0) |- (volw);
+  \begin{scope}[on background layer]
+    \node[zona,fit=(webui)(ollama)(cli)(vol)(volw)] (z) {};
+  \end{scope}
+  \node[zonarotulo,above=2pt of z.north,anchor=south] {Red privada de Compose · Ollama sin puerto publicado};
+\end{tikzpicture}
+\end{figurautem}
+
+Ollama y Open WebUI se levantan con Compose y cada uno conserva su estado en un
+volumen con nombre: \ruta{\acuatroVolumenModelos} guarda los pesos y
+\ruta{\acuatroVolumenWebUI} la cuenta y los chats. Open WebUI se publica
+únicamente en \ruta{127.0.0.1:3000}; Ollama no publica puerto alguno y sólo se
+alcanza por el nombre de servicio dentro de la red. Las imágenes van fijadas por
+etiqueta, no por \ruta{latest}, y la del cliente se construye desde un Dockerfile
+propio con Python 3.13.12 y HTTPX 0.28.1. Las contraseñas viven en \ruta{.env},
+excluido de Git, y el repositorio sólo versiona \ruta{.env.example} en blanco.
+
+\subsection{Persistencia tras recrear los contenedores}
+
+\begin{hallazgo}[El estado sobrevive a la recreación]
+Al recrear ambos servicios, el contenedor de Ollama cambió de
+\ruta{\acuatroContenedorAntes} a \ruta{\acuatroContenedorDespues}, es decir que es
+otro contenedor. Los dos volúmenes siguieron siendo los mismos y el digest local
+del manifiesto se mantuvo en \ruta{\acuatroDigestManifiesto\dots}: el modelo no se
+volvió a descargar. La primera consulta posterior respondió \dato{HTTP 200} en
+\acuatroLatenciaTrasReinicio{} s, un tiempo de arranque en frío que carga los pesos
+desde el volumen, y los tres chats guardados seguían en la interfaz.
+\end{hallazgo}
+
+\section{Pruebas funcionales y autenticación}
+
+Desde la interfaz gráfica se hicieron tres consultas breves y distintas al mismo
+modelo local, cada una en su propia conversación. Las tres devolvieron HTTP 200 y
+se verificó en la solicitud del navegador que el modelo enviado era el local, no un
+proveedor externo.
+
+\begin{cuadro}{Las tres consultas desde Open WebUI, con la ruta efectivamente
+usada. Los prompts y las respuestas completas están en \ruta{evidencias/interfaz.json}.}
+\begin{tabularx}{\linewidth}{@{}XlX@{}}
+\toprule
+\rowcolor{utemazul}\cabecera{Consulta} & \cabecera{HTTP} & \cabecera{Ruta}\\
+\midrule
+\acuatroCuadroInterfaz
+\bottomrule
+\end{tabularx}
+\end{cuadro}
+
+\begin{figuraalta}{Las tres conversaciones en Open WebUI, recortadas al área de
+contenido. En cada una se lee el identificador del modelo local que respondió:
+explicación, resumen y objeto JSON.}
+\includegraphics[width=0.84\linewidth]{figuras/a4-interfaz-1.png}\\[4pt]
+\includegraphics[width=0.84\linewidth]{figuras/a4-interfaz-2.png}\\[4pt]
+\includegraphics[width=0.84\linewidth]{figuras/a4-interfaz-3.png}
+\end{figuraalta}
+
+La autenticación se probó sobre el \dato{mismo endpoint protegido}, variando sólo
+la credencial. Es la única forma de que la comparación signifique algo: si se
+cambiara también la ruta, un 401 podría venir de un error de ruta y no de la clave.
+
+\begin{cuadro}{Las cuatro pruebas de autenticación. Las tres últimas filas atacan
+el mismo endpoint de Open WebUI cambiando únicamente la credencial.}
+\begin{tabularx}{\linewidth}{@{}llllX@{}}
+\toprule
+\rowcolor{utemazul}\cabecera{Ruta} & \cabecera{Credencial} & \cabecera{HTTP} & \cabecera{Latencia (s)} & \cabecera{Qué demuestra}\\
+\midrule
+\acuatroCuadroAuth
+\bottomrule
+\end{tabularx}
+\end{cuadro}
+
+La primera fila es la observación importante del apartado: la ruta interna de
+Ollama \dato{acepta una clave ficticia} y responde 200, porque su API local ignora
+el valor de \ruta{api\_key}. Esa ruta no autentica nada y por eso queda restringida
+a componentes internos. La autenticación real la hace Open WebUI con una clave de
+API emitida por la cuenta local, y rechaza con \dato{401} tanto la ausencia de la
+cabecera \ruta{Authorization} como un Bearer alterado. Los rechazos tardan
+milisegundos, lo que confirma que cortan antes de llegar al modelo. La clave vive
+en \ruta{.env} y no se entrega ni se muestra en este informe.
+
+\section{Medición y análisis}
+
+Se eligieron tres prompts comparables y se reutilizaron en tres corridas cada uno,
+todas contra la misma API de Open WebUI: nueve solicitudes medidas. El
+calentamiento se hizo por separado y quedó fuera del registro, de modo que las
+nueve son en caliente. Los parámetros se fijaron en temperatura 0, semilla 42,
+contexto de \acuatroContexto{} tokens, límite de 128 tokens de salida y
+razonamiento desactivado. El tiempo se mide con reloj monotónico sobre la solicitud
+HTTP completa, y los tokens por segundo dividen los tokens de salida por esa
+latencia de extremo a extremo.
+
+\begin{cuadro}{Registro experimental de la Actividad 4. Tres prompts, tres
+repeticiones, todas en caliente.}
+\begin{tabularx}{\linewidth}{@{}Xllllr@{}}
+\toprule
+\rowcolor{utemazul}\cabecera{Prompt} & \cabecera{Media $\pm$ DE (s)} & \cabecera{Mín.} & \cabecera{Máx.} & \cabecera{Tok./s} & \cabecera{Tokens}\\
+\midrule
+\acuatroCuadroPrompts
+\bottomrule
+\end{tabularx}
+\end{cuadro}
+
+\begin{figurautem}{Latencia por prompt. Barra: media de tres repeticiones; bigote:
+una desviación estándar muestral; puntos verdes: solicitudes individuales.}
+\includegraphics[width=\linewidth]{figuras/a4-latencia.png}
+\end{figurautem}
+
+\begin{hallazgo}[Lo que explica la diferencia es la longitud de salida, no el modelo]
+La latencia media de las nueve solicitudes fue \acuatroLatenciaMedia{} s y la
+velocidad media \acuatroTokensSegMedia{} tokens/s. El prompt más lento fue
+\acuatroPromptMasLento{} y el más rápido \acuatroPromptMasRapido{}, y el orden
+sigue al número de tokens emitidos, no a la dificultad del texto: a velocidad de
+generación casi constante, la latencia la fija cuánto hay que escribir. Por eso la
+comparación entre prompts sólo tiene sentido declarando la longitud de salida.
+\end{hallazgo}
+
+\begin{cuadro}{Picos de CPU y memoria por contenedor durante la ventana de
+medición, sobre \acuatroMuestrasRecursos{} muestras de \ruta{docker stats}.}
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+\rowcolor{utemazul}\cabecera{Servicio} & \cabecera{Pico de CPU} & \cabecera{Pico de memoria}\\
+\midrule
+\acuatroCuadroRecursos
+\bottomrule
+\end{tabularx}
+\end{cuadro}
+
+En la escala de Docker, 100\,\% equivale a un núcleo, de modo que el pico de Ollama
+corresponde a unos cuatro núcleos coordinando la GPU. Open WebUI se mantiene bajo:
+es un intermediario, no el motor. La VRAM que informa \ruta{nvidia-smi}
+(\acuatroVRAMUsada{} de \acuatroVRAMTotal{}) corresponde a \textbf{toda} la tarjeta
+e incluye procesos ajenos a esta práctica que comparten la GPU; no es consumo
+atribuible sólo al laboratorio.
+
+\begin{limite}[Qué no demuestra este experimento]
+Tres prompts y tres repeticiones describen este equipo en este estado, no una
+velocidad universal. Algunas respuestas mezclaron español y gallego: la prueba
+verifica la infraestructura y la entrega del texto, no la calidad lingüística ni la
+exactitud factual, que no son el objetivo. El servidor se configuró para una
+generación a la vez, así que no hay medición de cola ni de concurrencia.
+\end{limite}
+
+\fuentes{%
+\href{https://ollama.com/sachasayan/interimlabs-huihui-qwen3.5-4b-abliterated:q4_k_m}{Ficha y procedencia del modelo} ·
+\href{https://docs.ollama.com/docker}{Ollama en Docker} ·
+\href{https://docs.ollama.com/api/openai-compatibility}{Compatibilidad de Ollama con la API de OpenAI} ·
+\href{https://docs.openwebui.com/features/authentication-access/api-keys/}{Open WebUI: claves de API} ·
+\href{https://docs.openwebui.com/reference/api-endpoints/}{Open WebUI: endpoints} ·
+\href{https://docs.docker.com/compose/how-tos/networking/}{Redes en Compose}.
+Código, Dockerfile, cliente y evidencias en \ruta{actividad-4-ia-local/}.}
+
+\end{document}

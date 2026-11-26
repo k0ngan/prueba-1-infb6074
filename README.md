@@ -18,7 +18,13 @@ Desde esta carpeta ejecuta `powershell -ExecutionPolicy Bypass -File .\iniciar.p
 | Actividad 5 · IoT | [HM, Mi PC, Kafka, consumidor y Streamlit](actividad-5-iot/README.md) |
 | Anteproyecto | [Propuesta e hitos](informes/INFB6074-Anteproyecto.pdf) |
 
-Los [informes para entrega](informes/) usan resultados medidos en las prácticas. El anteproyecto presenta una propuesta de integración y sus metas futuras. Para regenerar las figuras e informes, ejecuta `py -3.12 generar_informes.py` con Matplotlib, ReportLab y PyMuPDF. Ejecuta los experimentos de carga por separado para evitar competencia entre prácticas.
+Los [informes para entrega](informes/) usan resultados medidos en las prácticas. El anteproyecto presenta una propuesta de integración y sus metas futuras. Ejecuta los experimentos de carga por separado para evitar competencia entre prácticas.
+
+### Regenerar los informes
+
+Los cuatro PDF se arman con `py -3.12 construir_informes.py`, que necesita Matplotlib, Pillow y una instalación de LaTeX con `pdflatex` en el `PATH`. El guion lee las evidencias de cada actividad, calcula lo que el informe afirma, lo deja como macros en `informes/fuente/datos/` y recién entonces compila. **Ninguna cifra de los informes está escrita a mano**: si una evidencia falta o no cuadra con lo que el texto va a afirmar, el guion falla con un `assert` antes de generar el PDF.
+
+Las fuentes LaTeX están en [`informes/fuente/`](informes/fuente/). `utem.sty` define la identidad visual: los colores salen del logo institucional del propio enunciado (azul petróleo `#124E68` y verde `#1F7943`), muestreados del JPEG incrustado en `Prueba_N1_INFB6074.pdf`. Para rehacer sólo uno, pásale la clave: `py -3.12 construir_informes.py a5`. Con `--solo-datos` recalcula las cifras y las figuras sin compilar.
 
 ## Revisión contra la rúbrica
 

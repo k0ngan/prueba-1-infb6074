@@ -1,0 +1,241 @@
+% utem.sty — identidad visual para los informes de INFB6074.
+%
+% Los colores salen del logo institucional que viene en el enunciado de la
+% prueba: azul petróleo #124E68 y verde #1F7943. No están inventados; se
+% muestrearon del JPEG incrustado en Prueba_N1_INFB6074.pdf.
+%
+% MiKTeX de esta máquina no logra descargar caption, siunitx ni microtype, así
+% que el rótulo de figuras y cuadros se define aquí a mano y las cifras llegan
+% ya formateadas desde construir_informes.py.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{utem}[2026/11/26 Informes INFB6074 con identidad UTEM]
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[spanish,es-tabla]{babel}
+\RequirePackage[a4paper,top=2.9cm,bottom=2.3cm,left=2.5cm,right=2.5cm,headheight=30pt,headsep=14pt]{geometry}
+\RequirePackage{lmodern}
+% El orden importa: array tiene que entrar antes que colortbl, porque si se
+% carga después deshace los parches de \rowcolor y las tablas fallan con
+% «Misplaced \noalign». xcolor con la opción table ya trae colortbl.
+\RequirePackage{array}
+\RequirePackage[table]{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage{enumitem}
+\RequirePackage{float}
+\RequirePackage{tcolorbox}
+\RequirePackage{tikz}
+\RequirePackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric}
+% Sin la biblioteca skins: en este MiKTeX arrastra pdfcol, que no se puede
+% descargar. Las cajas de abajo no la necesitan.
+
+% ---------------------------------------------------------------- colores ---
+\definecolor{utemazul}{HTML}{124E68}   % azul petróleo del escudo
+\definecolor{utemverde}{HTML}{1F7943}  % verde del cuadrado del escudo
+\definecolor{utemtinta}{HTML}{1C2B33}  % texto corrido
+\definecolor{utemgris}{HTML}{5B6B75}   % texto secundario
+\definecolor{utemsuave}{HTML}{EAF2F5}  % relleno de tablas y cajas
+\definecolor{utemborde}{HTML}{C3D6DE}  % filetes
+
+% ------------------------------------------------------------ tipografía ---
+\color{utemtinta}
+\linespread{1.08}
+\setlength{\parskip}{0.62em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+
+\titleformat{\section}{\normalfont\large\bfseries\color{utemazul}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{utemazul}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.5em}
+\titlespacing*{\subsection}{0pt}{1.1em}{0.35em}
+
+\setlist[itemize]{leftmargin=1.25em,itemsep=0.2em,topsep=0.3em,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=0.2em,topsep=0.3em,parsep=0pt}
+
+% ------------------------------------------------- datos del documento -----
+\newcommand{\utemasignatura}{INFB6074 · Infraestructura para Ciencia de Datos}
+\newcommand{\utemcarrera}{Ingeniería Civil en Ciencia de Datos}
+\newcommand{\utemautor}{Francisco Alejandro Pinto Abraham}
+\newcommand{\utemseccion}{491}
+\newcommand{\utemperiodo}{Segundo semestre 2026}
+\newcommand{\utemlogo}{activos/utem-logo.jpeg}
+
+\newcommand{\utemrotulo}{}   % p. ej. «Actividad 3»
+\newcommand{\utemtitulo}{}
+\newcommand{\utembajada}{}
+\newcommand{\utempeso}{}
+\newcommand{\setrotulo}[1]{\renewcommand{\utemrotulo}{#1}}
+\newcommand{\settitulo}[1]{\renewcommand{\utemtitulo}{#1}}
+\newcommand{\setbajada}[1]{\renewcommand{\utembajada}{#1}}
+\newcommand{\setpeso}[1]{\renewcommand{\utempeso}{#1}}
+
+% --------------------------------------------------- encabezado y pie ------
+% Filete de dos colores: el verde ocupa el primer tramo y el azul el resto.
+% Va en una sola línea para que ambos tramos queden a la misma altura.
+\newcommand{\utemfiletede}[2]{%
+  \textcolor{utemverde}{\rule{0.17#1}{#2}}\textcolor{utemazul}{\rule{0.83#1}{#2}}}
+\newcommand{\utemfilete}[1][0.9pt]{%
+  \par\noindent\utemfiletede{\linewidth}{#1}\par}
+
+\fancypagestyle{utem}{%
+  \fancyhf{}%
+  \fancyhead[L]{\raisebox{-0.32\height}{\includegraphics[height=11mm]{\utemlogo}}}%
+  \fancyhead[R]{\footnotesize\color{utemgris}\utemrotulo\\[-0.2em]\scriptsize Prueba 1 · \utemperiodo}%
+  \fancyfoot[L]{\scriptsize\color{utemgris}\utemasignatura}%
+  \fancyfoot[R]{\scriptsize\color{utemgris}\thepage}%
+  \fancyhead[C]{}%
+  \renewcommand{\headrule}{\utemfiletede{\headwidth}{0.9pt}}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+\pagestyle{utem}
+
+% ------------------------------------------------------------- portada -----
+\newcommand{\utemportada}{%
+\begin{titlepage}
+\thispagestyle{empty}
+\noindent\includegraphics[height=20mm]{\utemlogo}
+
+\vspace{7mm}
+\utemfilete[1.1pt]
+
+\vspace{1.5mm}
+{\footnotesize\color{utemgris}\MakeUppercase{\utemcarrera}\par}
+
+\vspace{52mm}
+{\footnotesize\bfseries\color{utemverde}\MakeUppercase{\utemrotulo}%
+ \ifx\utempeso\empty\else\normalfont\color{utemgris}\ \textbullet\ \utempeso\fi\par}
+
+\vspace{2mm}
+{\fontsize{26}{30}\selectfont\bfseries\color{utemazul}\utemtitulo\par}
+
+\vspace{4mm}
+{\large\color{utemgris}\utembajada\par}
+
+\vspace{8mm}
+\noindent\textcolor{utemborde}{\rule{0.3\linewidth}{0.7pt}}
+
+\vfill
+{\small
+\begin{tabular}{@{}ll@{}}
+\color{utemgris}Asignatura & \utemasignatura\\
+\color{utemgris}Sección & \utemseccion\\
+\color{utemgris}Evaluación & Prueba N.\textsuperscript{o} 1 · \utemperiodo\\
+\color{utemgris}Autor & \utemautor\\
+\color{utemgris}Docente & Dr. Ing. Michael Miranda Sandoval\\
+\end{tabular}\par}
+
+\vspace{5mm}
+\utemfilete[1.1pt]
+\vspace{1mm}
+{\scriptsize\color{utemgris}Universidad Tecnológica Metropolitana del Estado de Chile\par}
+\end{titlepage}
+\setcounter{page}{1}
+}
+
+% -------------------------------------------------------------- cuadros ----
+% Cabecera de cuadro: fondo azul y texto blanco.
+\newcommand{\cabecera}[1]{\textcolor{white}{\bfseries #1}}
+\newcommand{\filacabecera}{\rowcolor{utemazul}}
+\newcommand{\filasuave}{\rowcolor{utemsuave}}
+
+% Entorno de cuadro con su rótulo arriba, sin el paquete caption. Va dentro de
+% un minipage para que el rótulo no quede huérfano al final de una página. Eso
+% impide que el cuadro se parta: sirve porque todos los de estos informes caben
+% en una página.
+\newcounter{utemcuadro}
+\renewcommand{\theutemcuadro}{\arabic{utemcuadro}}
+\newenvironment{cuadro}[1]{%
+  \par\vspace{0.5em}%
+  \noindent\begin{minipage}{\linewidth}%
+  \refstepcounter{utemcuadro}%
+  \noindent{\footnotesize\bfseries\color{utemazul}Cuadro \theutemcuadro.}%
+  {\footnotesize\color{utemgris}\ #1\par}%
+  \vspace{0.3em}%
+  \noindent\small%
+}{%
+  \end{minipage}\par\vspace{0.5em}%
+}
+
+\newcounter{utemfigura}
+\renewcommand{\theutemfigura}{\arabic{utemfigura}}
+\newenvironment{figurautem}[1]{%
+  \par\vspace{0.6em}%
+  \noindent\begin{minipage}{\linewidth}%
+  \refstepcounter{utemfigura}%
+  \def\utemfigpie{#1}%
+  \begin{center}%
+}{%
+  \end{center}%
+  \vspace{-0.3em}%
+  {\footnotesize\color{utemgris}\textbf{\color{utemazul}Figura \theutemfigura.}\ \utemfigpie\par}%
+  \end{minipage}\par\vspace{0.6em}%
+}
+
+% Variante sin minipage para las figuras altas: deja que el contenido se reparta
+% entre páginas en vez de saltar entero y abrir un hueco. El rótulo puede
+% separarse de la primera imagen, así que sólo se usa cuando el bloque no cabe.
+\newenvironment{figuraalta}[1]{%
+  \par\vspace{0.6em}%
+  \refstepcounter{utemfigura}%
+  \def\utemfigpie{#1}%
+  \begin{center}%
+}{%
+  \end{center}%
+  \vspace{-0.3em}%
+  {\footnotesize\color{utemgris}\textbf{\color{utemazul}Figura \theutemfigura.}\ \utemfigpie\par}%
+  \par\vspace{0.6em}%
+}
+
+% ---------------------------------------------------------------- cajas ----
+\newtcolorbox{hallazgo}[1][Resultado]{%
+  colback=utemsuave,colframe=utemazul,
+  boxrule=0pt,leftrule=2.4pt,arc=1.5pt,left=7pt,right=7pt,top=5pt,bottom=5pt,
+  fonttitle=\bfseries\footnotesize,coltitle=utemazul,
+  title={#1},attach title to upper={\par\vspace{2pt}},
+  before skip=0.6em,after skip=0.6em,fontupper=\small}
+
+\newtcolorbox{limite}[1][Límite declarado]{%
+  colback=white,colframe=utemverde,
+  boxrule=0pt,leftrule=2.4pt,arc=1.5pt,left=7pt,right=7pt,top=5pt,bottom=5pt,
+  fonttitle=\bfseries\footnotesize,coltitle=utemverde,
+  title={#1},attach title to upper={\par\vspace{2pt}},
+  before skip=0.6em,after skip=0.6em,fontupper=\small}
+
+% ------------------------------------------------------- estilos de TikZ ---
+% El node distance por defecto deja sitio para que la etiqueta de la flecha
+% no se monte sobre las cajas; los diagramas no deben sobreescribirlo a menos
+% de 14 mm en horizontal.
+\tikzset{
+  diagrama/.style={node distance=8mm and 15mm},
+  bloque/.style={
+    draw=utemazul,line width=0.7pt,fill=utemsuave,rounded corners=2pt,
+    align=center,inner sep=5pt,font=\scriptsize,minimum height=9mm,text width=22mm},
+  bloquefuerte/.style={bloque,fill=utemazul,text=white},
+  bloqueverde/.style={bloque,draw=utemverde,fill=utemverde!10},
+  almacen/.style={bloque,fill=white,draw=utemverde,line width=0.8pt},
+  flujo/.style={-{Stealth[length=4.5pt,width=3.5pt]},draw=utemazul,line width=0.7pt},
+  flujoverde/.style={flujo,draw=utemverde,densely dashed},
+  etiqueta/.style={font=\tiny,color=utemgris,inner sep=1.5pt,fill=white},
+  zona/.style={draw=utemborde,dashed,rounded corners=3pt,inner sep=7pt},
+  zonarotulo/.style={font=\tiny\bfseries,color=utemgris},
+}
+
+% -------------------------------------------------------------- varios -----
+\newcommand{\ruta}[1]{\texttt{\small #1}}
+\newcommand{\dato}[1]{\textbf{#1}}
+\newcommand{\fuentes}[1]{%
+  \par\vspace{0.6em}\utemfilete[0.5pt]\par\vspace{0.2em}%
+  {\footnotesize\color{utemgris}\textbf{Fuentes.} #1\par}}
+
+\hypersetup{
+  colorlinks=true, linkcolor=utemazul, urlcolor=utemazul, citecolor=utemazul,
+  pdfauthor={Francisco Alejandro Pinto Abraham},
+  pdfsubject={INFB6074 Infraestructura para Ciencia de Datos}}
+
+\endinput

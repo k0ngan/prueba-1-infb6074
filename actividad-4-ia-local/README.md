@@ -40,4 +40,4 @@ La descarga inicial requiere Internet. La inferencia usa los pesos locales y la 
 
 ## Resultados entregados
 
-Los CSV, muestras de recursos, capturas, gráfico y pruebas HTTP están en [evidencias](evidencias/). Para regenerar el gráfico y el informe con las evidencias actuales, instala ReportLab y Matplotlib en el Python del anfitrión y ejecuta `python informe.py`. Para repetir la comprobación del modelo y los volúmenes, ejecuta `powershell -ExecutionPolicy Bypass -File .\verificar-persistencia.ps1` y vuelve a abrir los chats desde la interfaz.
+Los CSV, muestras de recursos, capturas, gráfico y pruebas HTTP están en [evidencias](evidencias/). El informe se regenera desde la raíz del repositorio con `py -3.12 construir_informes.py a4`, que lee esas evidencias y compila el PDF con LaTeX. Para repetir la comprobación del modelo y los volúmenes, ejecuta `powershell -ExecutionPolicy Bypass -File .\verificar-persistencia.ps1` y vuelve a abrir los chats desde la interfaz.

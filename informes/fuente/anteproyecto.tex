@@ -1,0 +1,270 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{utem}
+
+\setrotulo{Anteproyecto semestral}
+\settitulo{Monitoreo térmico con histórico operativo}
+\setbajada{Integración del flujo reactivo y el análisis por lotes en un servicio interno}
+\setpeso{15\,\% de la consolidación}
+
+\begin{document}
+\utemportada
+
+\begin{limite}[Qué es y qué no es este documento]
+Esta es una \textbf{propuesta}. Lo que aparece como meta es un criterio de éxito a
+validar, no un resultado obtenido. Donde se citan cifras ya medidas en las
+actividades 3, 4 y 5 se dice explícitamente que son línea base de un prototipo
+previo. No se adelanta ninguna implementación de lo que aquí se planifica.
+\end{limite}
+
+\section{Problema, usuarios y justificación}
+
+Una empresa que opera una sala de cómputo arrienda capacidad y responde por
+disponibilidad. Hoy tiene dos vacíos que se tapan entre sí. Operación no se entera
+de un incidente térmico hasta que alguien mira un tablero, y tampoco distingue un
+equipo sano de uno que dejó de informar. Mantenimiento, por su lado, no tiene con
+qué priorizar: revisa por turno, sin saber qué equipo viene acumulando episodios.
+
+Son dos preguntas de naturaleza distinta y por eso piden dos caminos. «¿Qué está
+pasando ahora?» necesita latencia baja y estado reciente. «¿Qué equipo viene
+fallando hace tres meses?» necesita histórico completo y consultas de agregación.
+Resolver ambas con una sola herramienta obliga a sacrificar una: un tablero en vivo
+no guarda historia útil, y una base histórica consultada cada pocos segundos se
+vuelve cara y frágil.
+
+\dato{Usuarios.} Operación de turno, que mira el tablero y recibe la alerta.
+Mantenimiento, que planifica inspecciones por semana. Ambos trabajan sobre el mismo
+hecho registrado, no sobre dos verdades distintas.
+
+\dato{Pertinencia.} En las prácticas previas de esta asignatura se construyeron las
+dos mitades por separado: un flujo reactivo con Kafka y panel, y un flujo por lotes
+con almacenamiento de objetos y base analítica. Ninguna de las dos resuelve el caso
+sola. El trabajo de este anteproyecto es \textbf{integrarlas} con un contrato de
+evento común, de modo que el mismo evento alimente la alerta y el histórico sin
+registrarse dos veces.
+
+\section{Objetivos}
+
+\dato{Objetivo general.} Diseñar, implementar y validar un servicio interno de
+monitoreo térmico que entregue alerta en vivo y consulta histórica sobre el mismo
+registro de eventos, con reproducibilidad y recuperación verificadas.
+
+\dato{Objetivos específicos.} Cada uno se redacta para que se pueda comprobar si se
+cumplió o no:
+
+\begin{enumerate}[label=\textbf{OE\arabic*.}]
+  \item Definir un contrato de evento versionado y validarlo contra un conjunto de
+    prueba con resultado conocido que incluya casos normales, anómalos e inválidos,
+    verificando que cada clase produce la salida esperada.
+  \item Implementar la captura desde un anfitrión autorizado y desde dispositivos
+    simulados, publicando en un topic con identificador único por evento, y
+    comprobar que el conjunto de identificadores confirmados coincide con el de los
+    procesados.
+  \item Implementar la exportación diaria del histórico a objetos particionados por
+    fecha, y demostrar su idempotencia reprocesando el mismo día dos veces y
+    verificando que el conjunto de identificadores no cambia.
+  \item Implementar la consulta histórica por lotes y verificar sus agregados contra
+    una consulta de referencia sobre una muestra conocida.
+  \item Medir latencia de extremo a extremo, cobertura tras interrupción y
+    consistencia del histórico, y contrastar cada una con su criterio de éxito.
+\end{enumerate}
+
+\dato{Alcance.} Un anfitrión autorizado de medición, dispositivos simulados, dos
+variables por dispositivo, una regla de alerta registrable, un tablero local y un
+histórico diario consultable.
+
+\dato{Exclusiones explícitas.} No se incluye control ni actuación sobre equipos
+físicos reales: la reacción es alerta e incidencia. No se incluye nube, clúster
+físico, Kubernetes ni múltiples brokers. No se fija un umbral con validez
+operacional: los umbrales siguen siendo parámetros de evaluación. No se usa un
+modelo de lenguaje como criterio de una reacción crítica.
+
+\section{Arquitectura preliminar}
+
+\begin{figurautem}{Arquitectura propuesta. Diagrama propio: el mismo evento se
+bifurca en una ruta reactiva, que responde «qué pasa ahora», y una ruta por lotes,
+que responde «qué viene pasando». El punto de bifurcación es el exportador.}
+\begin{tikzpicture}[node distance=8mm and 19mm]
+  \node[bloque,text width=23mm] (fuentes) {Anfitrión y\\simuladores};
+  \node[bloque,right=of fuentes,text width=20mm] (prod) {Productor\\Python};
+  \node[almacen,right=of prod,text width=21mm] (kafka) {Kafka\\\textcolor{utemgris}{retención}};
+  \node[bloque,right=of kafka,text width=21mm] (cons) {Consumidor\\\textcolor{utemgris}{valida}};
+  \node[almacen,below=of cons,text width=21mm] (sqlite) {SQLite\\\textcolor{utemgris}{estado}};
+  \node[bloquefuerte,left=of sqlite,text width=21mm] (panel) {Panel\\\textcolor{white}{y alerta}};
+  \node[bloqueverde,below=of panel,text width=21mm] (export) {Exportador\\\textcolor{utemgris}{diario}};
+  \node[almacen,left=of export,text width=21mm] (minio) {MinIO\\\textcolor{utemgris}{Parquet}};
+  \node[bloque,below=of minio,text width=21mm] (spark) {Spark\\\textcolor{utemgris}{por lotes}};
+  \node[almacen,right=of spark,text width=21mm] (pg) {PostgreSQL\\\textcolor{utemgris}{agregados}};
+  \node[bloquefuerte,right=of pg,text width=21mm] (mant) {Mantenimiento\\\textcolor{white}{prioriza}};
+  \draw[flujo] (fuentes) -- (prod) node[etiqueta,midway,above,align=center] {SSH y\\simulación};
+  \draw[flujo] (prod) -- (kafka) node[etiqueta,midway,above,align=center] {topic\\versionado};
+  \draw[flujo] (kafka) -- (cons) node[etiqueta,midway,above] {offsets};
+  \draw[flujo] (cons) -- (sqlite);
+  \draw[flujo] (sqlite) -- (panel) node[etiqueta,midway,above] {SELECT};
+  \draw[flujoverde] (sqlite) |- (export) node[etiqueta,pos=0.72,above] {por fecha};
+  \draw[flujoverde] (export) -- (minio) node[etiqueta,midway,above] {Parquet};
+  \draw[flujo] (minio) -- (spark) node[etiqueta,midway,left] {s3a};
+  \draw[flujo] (spark) -- (pg) node[etiqueta,midway,above] {JDBC};
+  \draw[flujo] (pg) -- (mant) node[etiqueta,midway,above] {SQL};
+\end{tikzpicture}
+\end{figurautem}
+
+\begin{cuadro}{Responsabilidad e interfaz de cada tramo. Define quién responde por
+qué y por dónde se habla, que es lo que permite reemplazar una pieza sin rehacer
+el resto.}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+\rowcolor{utemazul}\cabecera{Tramo} & \cabecera{Interfaz} & \cabecera{Responsabilidad}\\
+\midrule
+\rowcolor{utemsuave}Fuentes a productor & SSH y simulador & Normalizar origen, valor, marca UTC e identificador único\\
+Productor a Kafka & Topic versionado & Retener el evento y permitir reanudar por offsets\\
+\rowcolor{utemsuave}Kafka a consumidor & Grupo y offsets & Validar, persistir y emitir la alerta\\
+Consumidor a panel & Lectura SQLite & Mostrar estado reciente y vigencia del dato\\
+\rowcolor{utemsuave}Exportador a MinIO & Parquet por fecha & Conservar el histórico inmutable y particionado\\
+Spark a PostgreSQL & S3A y JDBC & Preparar la consulta histórica de incidentes\\
+\bottomrule
+\end{tabularx}
+\end{cuadro}
+
+\dato{Alternativas consideradas.} Se evaluó prescindir de Kafka y que el productor
+hablara HTTP directo con el consumidor: simplifica la captura, pero obliga a
+implementar a mano cola durable, reintentos y posiciones de lectura, que es
+justamente lo que da el broker. Se evaluó también usar PostgreSQL como estado del
+panel en vez de SQLite: con un solo consumidor SQLite basta y evita un servicio
+más, pero si el panel pasara a varios lectores concurrentes PostgreSQL sería la
+opción correcta. Se mantiene SQLite y se declara esa condición de cambio.
+
+\dato{Restricciones.} Hardware: un equipo Windows con Docker Desktop y 7,7 GiB
+asignados a la VM Linux, más un anfitrión autorizado de medición; por eso las
+cargas pesadas se alternan en vez de correr juntas. Software: Kafka y Spark bajo
+Apache 2.0, MinIO comunitario bajo AGPL, PostgreSQL con su licencia propia, todas
+compatibles con el uso académico. Datos: sólo telemetría de equipos autorizados y
+sintética; el material de entrega conserva el identificador del sensor pero
+prescinde de direcciones IP y de credenciales.
+
+\section{Metodología por etapas}
+
+\begin{enumerate}
+  \item \dato{Contrato y datos de prueba.} Fijar el esquema del evento y construir
+    los tres conjuntos de prueba (normal, anómalo, inválido) con su respuesta
+    esperada, antes de escribir el consumidor.
+  \item \dato{Captura y publicación.} Implementar productor y recolector; verificar
+    confirmaciones y tasa efectiva.
+  \item \dato{Reacción y tablero.} Implementar consumidor, regla de alerta, estado
+    de vigencia y panel; demostrar un evento completo desde la simulación hasta la
+    reacción visible.
+  \item \dato{Histórico por lotes.} Implementar la exportación diaria y el
+    procesamiento Spark; verificar los agregados contra una consulta de referencia.
+  \item \dato{Pruebas funcionales y experimentación.} Correr las pruebas de
+    resultado conocido, medir las tres métricas con repeticiones y ejecutar la
+    interrupción controlada del consumidor.
+  \item \dato{Reproducibilidad y cierre.} Dejar versiones, semillas y comandos
+    fijados; comprobar que un clon limpio reproduce el flujo y las pruebas.
+\end{enumerate}
+
+\section{Métricas y criterios de éxito}
+
+\begin{cuadro}{Métricas de validación. La columna de meta es un criterio a
+contrastar, no un resultado obtenido.}
+\begin{tabularx}{\linewidth}{@{}p{29mm}Xp{33mm}@{}}
+\toprule
+\rowcolor{utemazul}\cabecera{Métrica y unidad} & \cabecera{Método de cálculo} & \cabecera{Meta preliminar}\\
+\midrule
+\rowcolor{utemsuave}Latencia p95, en ms & Desde la marca de adquisición hasta la de persistencia, por rango más próximo, con repeticiones por tasa & $\leq$ 1.000 ms a 20 eventos/s en régimen estable\\
+Cobertura tras interrupción, en \% & Identificadores confirmados por el broker frente a identificadores únicos procesados, comparando conjuntos & $\geq$ 99,9\,\% dentro de 90 s del reinicio\\
+\rowcolor{utemsuave}Consistencia del histórico, en \% & Alertas contadas por SQL sobre el histórico frente a los eventos fuente de una muestra conocida & 100\,\% en la muestra conocida\\
+\bottomrule
+\end{tabularx}
+\end{cuadro}
+
+Las tres se miden con reloj monotónico dentro de cada proceso y con marcas UTC
+comparables entre procesos, declarando cuál se usa en cada caso. El p95 de la
+corrida con falla se informa aparte del p95 de régimen estable, porque mezclarlos
+describiría mal ambos.
+
+\begin{hallazgo}[Línea base ya obtenida, no resultado de este proyecto]
+El prototipo de la Actividad 5 alcanzó cobertura de 100\,\% con cero duplicados y
+recuperó 505 identificadores pendientes en 21,17 s tras reiniciar el consumidor. Eso
+es lo que justifica fijar la meta de cobertura en 99,9\,\%: ya se sabe que el orden
+de magnitud es alcanzable con un consumidor. Las metas de latencia y consistencia
+del histórico integrado todavía no tienen medición propia.
+\end{hallazgo}
+
+\section{Resultados esperados, factibilidad y riesgos}
+
+\dato{Productos.} Un panel de estado con vigencia del dato, un histórico
+consultable por SQL, un protocolo de evidencia reproducible y un paquete que un
+tercero pueda clonar y levantar. \dato{Valor.} Operación reconoce incidentes y
+lecturas vencidas sin depender de que alguien esté mirando; mantenimiento prioriza
+inspecciones por frecuencia y máximo observado en vez de por turno.
+
+\begin{cuadro}{Riesgos y mitigaciones. Cada mitigación es una decisión de diseño
+concreta, no una intención.}
+\begin{tabularx}{\linewidth}{@{}XX@{}}
+\toprule
+\rowcolor{utemazul}\cabecera{Riesgo} & \cabecera{Mitigación}\\
+\midrule
+\rowcolor{utemsuave}Se cae el enlace SSH con el anfitrión y el panel muestra un valor viejo como si fuera actual & Estado de vigencia explícito: pasado el plazo la lectura se marca vencida en vez de seguir mostrándose como buena\\
+Desfase entre el reloj remoto y el local distorsiona la latencia & Registrar por separado la marca remota y la de recepción, y declarar cuál se usa en cada métrica\\
+\rowcolor{utemsuave}El histórico crece sin tope y encarece la consulta & Particionar por fecha, convertir a Parquet y definir retención desde el inicio\\
+Una reentrega tras un fallo duplica una alerta ya emitida & Identificador único por evento y escritura idempotente: la reentrega no multiplica la alerta visible\\
+\rowcolor{utemsuave}El equipo no da abasto con dos cargas pesadas a la vez & Plan de ejecución que alterna las cargas y lo declara al informar cada medición\\
+\bottomrule
+\end{tabularx}
+\end{cuadro}
+
+\section{Carta Gantt}
+
+\begin{figurautem}{Distribución temporal en semanas relativas a la aprobación. Las
+barras verdes son las etapas con dependencia dura con la anterior; los rombos son
+los hitos.}
+\begin{tikzpicture}[x=13.5mm,y=7.5mm]
+  \foreach \s in {1,...,6}{
+    \node[font=\scriptsize,color=utemgris] at (\s-0.5,0.7) {S\s};
+    \draw[utemborde,very thin] (\s-1,0.3) -- (\s-1,-6.3);
+  }
+  \draw[utemborde,very thin] (6,0.3) -- (6,-6.3);
+  % Dos recorridos en vez de una condición: el paquete ifthen no está instalado
+  % en este MiKTeX y no hace falta para distinguir dos colores.
+  \foreach \y/\nombre in {%
+    1/Contrato y datos de prueba, 2/Captura y productor, 3/Reacción y tablero,
+    4/Histórico por lotes, 5/Experimentación, 6/Informe y demostración}{
+    \node[font=\scriptsize,anchor=east,color=utemtinta] at (-0.1,-\y+0.5) {\nombre};
+  }
+  \foreach \y/\desde/\hasta in {1/0/1, 4/3/5, 6/5/6}{
+    \fill[utemazul,rounded corners=1.5pt] (\desde,-\y+0.2) rectangle (\hasta,-\y+0.8);
+  }
+  \foreach \y/\desde/\hasta in {2/1/2, 3/2/4, 5/4/6}{
+    \fill[utemverde,rounded corners=1.5pt] (\desde,-\y+0.2) rectangle (\hasta,-\y+0.8);
+  }
+  \foreach \x/\h in {1/1,4/2,5/3,6/4}{
+    \node[diamond,fill=white,draw=utemazul,line width=0.7pt,inner sep=1.1pt,
+          font=\tiny] at (\x,-6.9) {\h};
+  }
+  \node[font=\scriptsize,anchor=east,color=utemgris] at (0,-6.9) {Hitos};
+\end{tikzpicture}
+\end{figurautem}
+
+\dato{Hitos.} \textbf{H1} (S1): contrato cerrado y conjunto de prueba con respuesta
+esperada. \textbf{H2} (S4): un evento completo desde la simulación hasta la alerta
+visible en el panel. \textbf{H3} (S5): histórico exportado y verificado con consulta
+SQL. \textbf{H4} (S6): resultados reproducibles, informe y demostración.
+
+\dato{Dependencias y ruta crítica.} La captura no empieza antes del contrato, y la
+experimentación no empieza antes de que la reacción y el histórico existan. La ruta
+crítica pasa por contrato, persistencia y validación: un atraso ahí corre todo lo
+demás. El responsable es el mismo integrante en todas las etapas, por lo que no hay
+paralelismo real entre ellas y la planificación las encadena en vez de superponerlas.
+
+\fuentes{%
+\href{https://kafka.apache.org/documentation/}{Apache Kafka} ·
+\href{https://spark.apache.org/docs/latest/cloud-integration.html}{Spark y almacenamiento de objetos} ·
+\href{https://min.io/}{MinIO} ·
+\href{https://www.postgresql.org/docs/}{PostgreSQL} ·
+\href{https://docs.streamlit.io/}{Streamlit} ·
+\href{https://www.reactivemanifesto.org/}{The Reactive Manifesto}.
+Uso de IA: apoyo en diseño, implementación, documentación y verificación. Las cifras
+citadas como línea base provienen de ejecuciones registradas en
+\ruta{actividad-5-iot/evidencias/}; las metas de este anteproyecto se validarán con
+el protocolo aquí propuesto.}
+
+\end{document}

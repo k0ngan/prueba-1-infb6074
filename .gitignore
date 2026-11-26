@@ -8,3 +8,14 @@ __pycache__/
 
 # Captura en vivo del recolector: se regenera al volver a correrlo.
 actividad-5-iot/evidencias/pc-hm-en-vivo.jsonl
+
+# Intermedios de LaTeX. El PDF de informes/fuente/ es una copia de trabajo: el
+# que se entrega vive en informes/ y lo deja ahí construir_informes.py.
+informes/fuente/*.aux
+informes/fuente/*.log
+informes/fuente/*.out
+informes/fuente/*.toc
+informes/fuente/*.pdf
+informes/fuente/*.synctex.gz
+informes/fuente/*.fls
+informes/fuente/*.fdb_latexmk
