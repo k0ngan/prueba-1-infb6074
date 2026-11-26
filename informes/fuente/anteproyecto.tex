@@ -2,269 +2,301 @@
 \usepackage{utem}
 
 \setrotulo{Anteproyecto semestral}
-\settitulo{Monitoreo térmico con histórico operativo}
-\setbajada{Integración del flujo reactivo y el análisis por lotes en un servicio interno}
+\settitulo{Plataforma web de estudio}
+\setbajada{Aplicación multiusuario que ordena el material de Canvas, arma guías citables y responde con un modelo local}
 \setpeso{15\,\% de la consolidación}
 
 \begin{document}
 \utemportada
 
-\begin{limite}[Qué es y qué no es este documento]
-Esta es una \textbf{propuesta}. Lo que aparece como meta es un criterio de éxito a
-validar, no un resultado obtenido. Donde se citan cifras ya medidas en las
-actividades 3, 4 y 5 se dice explícitamente que son línea base de un prototipo
-previo. No se adelanta ninguna implementación de lo que aquí se planifica.
+\begin{limite}[Qué está construido y qué se propone]
+La plataforma \textbf{ya existe} y está en
+\href{https://github.com/k0ngan/infra_mcp}{\ruta{github.com/k0ngan/infra\_mcp}}. Este documento
+no la presenta como resultado de lo planificado: separa en el cuadro~1 lo que es
+\textbf{prototipo previo} de lo que es \textbf{fase 3}, que es lo que aquí se propone. Las cifras
+citadas como línea base están medidas y publicadas en ese repositorio; las metas de la sección~5
+son criterios a validar, no resultados obtenidos.
 \end{limite}
 
 \section{Problema, usuarios y justificación}
 
-Una empresa que opera una sala de cómputo arrienda capacidad y responde por
-disponibilidad. Hoy tiene dos vacíos que se tapan entre sí. Operación no se entera
-de un incidente térmico hasta que alguien mira un tablero, y tampoco distingue un
-equipo sano de uno que dejó de informar. Mantenimiento, por su lado, no tiene con
-qué priorizar: revisa por turno, sin saber qué equipo viene acumulando episodios.
+Un estudiante de la UTEM tiene su material en Canvas y, aun así, no puede estudiar con él. Los
+PDF de cada semana, las guías de laboratorio, los anuncios con fechas y los enunciados están
+repartidos entre pestañas, y lo que se necesita para preparar una prueba —qué entró, qué dijo el
+profesor, en qué lámina está— exige abrir y leer docenas de archivos a mano. El material está
+disponible y no es \textit{consultable}: son dos cosas distintas.
 
-Son dos preguntas de naturaleza distinta y por eso piden dos caminos. «¿Qué está
-pasando ahora?» necesita latencia baja y estado reciente. «¿Qué equipo viene
-fallando hace tres meses?» necesita histórico completo y consultas de agregación.
-Resolver ambas con una sola herramienta obliga a sacrificar una: un tablero en vivo
-no guarda historia útil, y una base histórica consultada cada pocos segundos se
-vuelve cara y frágil.
+La respuesta es una \dato{aplicación web multiusuario} que se abre en el navegador y acompaña todo
+el ciclo de estudio. No es un conector: el conector MCP de Canvas es una de sus piezas, la que trae
+el material. Lo que el estudiante usa es una plataforma con acceso por correo y contraseña, roles y
+sesión de servidor, que sobre ese material ofrece:
 
-\dato{Usuarios.} Operación de turno, que mira el tablero y recibe la alerta.
-Mantenimiento, que planifica inspecciones por semana. Ambos trabajan sobre el mismo
-hecho registrado, no sobre dos verdades distintas.
+\begin{itemize}
+  \item \dato{Pantalla de material} por ramo, con los archivos, las notas y el grafo del vault, que
+    sigue sirviendo aunque la sesión de Canvas haya vencido porque lee del disco.
+  \item \dato{Guías de estudio} que el servidor arma en \LaTeX{} y compila a PDF, con cada sección
+    citando material sincronizado.
+  \item \dato{Asistente de chat} sobre el material propio, que decide qué buscar y vuelve a buscar
+    si le falta, mostrando en pantalla qué fue a leer.
+  \item \dato{Tareas pendientes y entrega en Canvas} en dos pasos, con confirmación explícita.
+  \item \dato{Panel de adopción} para administradores: quién terminó el recorrido, cuánto usa la
+    plataforma, si vuelve y si respondió la encuesta.
+  \item Un \dato{subsistema de biblioteca pública} con su propio catálogo, aportes y cuentas.
+\end{itemize}
 
-\dato{Pertinencia.} En las prácticas previas de esta asignatura se construyeron las
-dos mitades por separado: un flujo reactivo con Kafka y panel, y un flujo por lotes
-con almacenamiento de objetos y base analítica. Ninguna de las dos resuelve el caso
-sola. El trabajo de este anteproyecto es \textbf{integrarlas} con un contrato de
-evento común, de modo que el mismo evento alimente la alerta y el histórico sin
-registrarse dos veces.
+Son nueve servicios en Compose. Un modelo local sobre Ollama redacta la prosa; todo lo demás es
+código determinístico. El reparto no es estético: \textbf{el código elige qué material entra y qué
+citas lleva cada sección, y el modelo sólo redacta}, de modo que cada cita se valida contra el
+material sincronizado y la guía falla si una no corresponde. Si el material no cubre un tema, la
+guía lo declara en vez de rellenarlo: estudiar algo que el profesor no pasó es perder el tiempo.
+
+\dato{Usuarios.} Compañeros de carrera, cada uno con su propio vault, su propia sesión de Canvas
+y su propio material. No hay un corpus compartido: lo que una persona sincroniza no lo ve otra.
+
+\dato{Problemática que queda abierta.} Hasta hace poco \textbf{ningún adjunto aportaba texto}. Los
+PDF estaban descargados pero no se podían citar, y una guía de Grafos se armaba con \dato{14 de
+155 fuentes}: las otras 141 eran el límite más grande de la plataforma. El extractor de texto
+cerró ese hueco, y al hacerlo dejó a la vista el siguiente: con cientos de documentos por ramo y
+varios ramos por persona, la búsqueda y la indexación dejan de ser triviales. Ese es el problema
+de infraestructura que este anteproyecto se propone resolver.
+
+\dato{Pertinencia respecto de la asignatura.} El proyecto toca los tres tópicos del curso y la fase
+propuesta es la que falta. \textbf{IA local como servicio}: el modelo corre en contenedor con la GPU
+pasada, versión fijada y elección medida. \textbf{Persistencia}: un solo motor, PostgreSQL, con
+migraciones append-only. \textbf{Infraestructura para volumen}: todavía no existe.
 
 \section{Objetivos}
 
-\dato{Objetivo general.} Diseñar, implementar y validar un servicio interno de
-monitoreo térmico que entregue alerta en vivo y consulta histórica sobre el mismo
-registro de eventos, con reproducibilidad y recuperación verificadas.
+\dato{Objetivo general.} Llevar el corpus de material académico de la plataforma a una
+infraestructura que soporte cientos de documentos por ramo, con búsqueda acotada en latencia y con
+procedencia verificable de cada cita, sin que el modelo local gane ninguna atribución nueva.
 
-\dato{Objetivos específicos.} Cada uno se redacta para que se pueda comprobar si se
-cumplió o no:
+\dato{Objetivos específicos.} Redactados para que se pueda decir si se cumplieron o no:
 
 \begin{enumerate}[label=\textbf{OE\arabic*.}]
-  \item Definir un contrato de evento versionado y validarlo contra un conjunto de
-    prueba con resultado conocido que incluya casos normales, anómalos e inválidos,
-    verificando que cada clase produce la salida esperada.
-  \item Implementar la captura desde un anfitrión autorizado y desde dispositivos
-    simulados, publicando en un topic con identificador único por evento, y
-    comprobar que el conjunto de identificadores confirmados coincide con el de los
-    procesados.
-  \item Implementar la exportación diaria del histórico a objetos particionados por
-    fecha, y demostrar su idempotencia reprocesando el mismo día dos veces y
-    verificando que el conjunto de identificadores no cambia.
-  \item Implementar la consulta histórica por lotes y verificar sus agregados contra
-    una consulta de referencia sobre una muestra conocida.
-  \item Medir latencia de extremo a extremo, cobertura tras interrupción y
-    consistencia del histórico, y contrastar cada una con su criterio de éxito.
+  \item Convertir el corpus extraído a un formato columnar particionado por ramo y fecha, y
+    verificar que el conjunto de identificadores de fuente antes y después de la conversión es el
+    mismo.
+  \item Construir el índice de búsqueda en un proceso por lotes separado del servidor web, y
+    demostrar su idempotencia reindexando el mismo corpus dos veces y comprobando que el índice
+    resultante no cambia.
+  \item Medir la latencia de búsqueda sobre el corpus completo frente al índice actual, con el
+    mismo conjunto de consultas, y contrastarla con su criterio de éxito.
+  \item Registrar la procedencia de cada pasaje citable —archivo de origen, página o lámina y
+    corrida de extracción— y comprobar que toda cita de una guía generada se puede rastrear hasta
+    su archivo en Canvas.
+  \item Verificar que la cobertura de fuentes citables por ramo no disminuye al cambiar de
+    almacenamiento, comparando contra la medición actual del mismo ramo.
 \end{enumerate}
 
-\dato{Alcance.} Un anfitrión autorizado de medición, dispositivos simulados, dos
-variables por dispositivo, una regla de alerta registrable, un tablero local y un
-histórico diario consultable.
+\dato{Alcance.} Un anfitrión con Docker Desktop y una GPU, el corpus ya sincronizado de los ramos
+de una persona, el proceso de indexación por lotes, el almacén columnar y el registro de
+procedencia.
 
-\dato{Exclusiones explícitas.} No se incluye control ni actuación sobre equipos
-físicos reales: la reacción es alerta e incidencia. No se incluye nube, clúster
-físico, Kubernetes ni múltiples brokers. No se fija un umbral con validez
-operacional: los umbrales siguen siendo parámetros de evaluación. No se usa un
-modelo de lenguaje como criterio de una reacción crítica.
+\dato{Exclusiones explícitas.} No hay nube, clúster físico ni Kubernetes: tiene que funcionar en el
+equipo de un estudiante. No se amplía lo que el modelo puede decidir —\ruta{canvas\_write\_study\_guide}
+y \ruta{canvas\_submit\_assignment} siguen fuera de su alcance, porque la auditabilidad de una guía
+depende de que las citas las escriba el código—. No se comparte material entre usuarios ni se mide
+la calidad pedagógica de las guías, sólo su fidelidad al material.
 
 \section{Arquitectura preliminar}
 
-\begin{figurautem}{Arquitectura propuesta. Diagrama propio: el mismo evento se
-bifurca en una ruta reactiva, que responde «qué pasa ahora», y una ruta por lotes,
-que responde «qué viene pasando». El punto de bifurcación es el exportador.}
-\begin{tikzpicture}[node distance=8mm and 19mm]
-  \node[bloque,text width=23mm] (fuentes) {Anfitrión y\\simuladores};
-  \node[bloque,right=of fuentes,text width=20mm] (prod) {Productor\\Python};
-  \node[almacen,right=of prod,text width=21mm] (kafka) {Kafka\\\textcolor{utemgris}{retención}};
-  \node[bloque,right=of kafka,text width=21mm] (cons) {Consumidor\\\textcolor{utemgris}{valida}};
-  \node[almacen,below=of cons,text width=21mm] (sqlite) {SQLite\\\textcolor{utemgris}{estado}};
-  \node[bloquefuerte,left=of sqlite,text width=21mm] (panel) {Panel\\\textcolor{white}{y alerta}};
-  \node[bloqueverde,below=of panel,text width=21mm] (export) {Exportador\\\textcolor{utemgris}{diario}};
-  \node[almacen,left=of export,text width=21mm] (minio) {MinIO\\\textcolor{utemgris}{Parquet}};
-  \node[bloque,below=of minio,text width=21mm] (spark) {Spark\\\textcolor{utemgris}{por lotes}};
-  \node[almacen,right=of spark,text width=21mm] (pg) {PostgreSQL\\\textcolor{utemgris}{agregados}};
-  \node[bloquefuerte,right=of pg,text width=21mm] (mant) {Mantenimiento\\\textcolor{white}{prioriza}};
-  \draw[flujo] (fuentes) -- (prod) node[etiqueta,midway,above,align=center] {SSH y\\simulación};
-  \draw[flujo] (prod) -- (kafka) node[etiqueta,midway,above,align=center] {topic\\versionado};
-  \draw[flujo] (kafka) -- (cons) node[etiqueta,midway,above] {offsets};
-  \draw[flujo] (cons) -- (sqlite);
-  \draw[flujo] (sqlite) -- (panel) node[etiqueta,midway,above] {SELECT};
-  \draw[flujoverde] (sqlite) |- (export) node[etiqueta,pos=0.72,above] {por fecha};
-  \draw[flujoverde] (export) -- (minio) node[etiqueta,midway,above] {Parquet};
-  \draw[flujo] (minio) -- (spark) node[etiqueta,midway,left] {s3a};
-  \draw[flujo] (spark) -- (pg) node[etiqueta,midway,above] {JDBC};
-  \draw[flujo] (pg) -- (mant) node[etiqueta,midway,above] {SQL};
+\begin{figurautem}{Arquitectura propuesta. Diagrama propio: en azul lo que ya está construido y
+funcionando; en verde y con trazo discontinuo lo que agrega la fase 3. El modelo local queda
+donde está, sin atribuciones nuevas.}
+% Coordenadas explícitas: con posicionamiento relativo las dos filas se pisaban.
+\begin{tikzpicture}[x=33mm,y=13.5mm]
+  \node[bloque,text width=20mm] (canvas) at (0,0) {Canvas UTEM\\\textcolor{utemgris}{API}};
+  \node[bloque,text width=20mm] (mcp) at (1,0) {MCP Canvas\\\textcolor{utemgris}{en proceso}};
+  \node[almacen,text width=20mm] (vault) at (2,0) {Vault por\\usuario};
+  \node[almacen,text width=20mm] (pg) at (0,-1.15) {PostgreSQL\\\textcolor{utemgris}{vía \ruta{datos}}};
+  \node[bloque,text width=20mm] (web) at (1,-1.15) {Servidor web\\\textcolor{utemgris}{Node, API}};
+  \node[bloqueverde,text width=20mm] (extra) at (2,-1.15) {Extractor\\\textcolor{utemgris}{a texto}};
+  \node[bloqueverde,text width=20mm] (lotes) at (3,-1.15) {Indexador\\por lotes};
+  \node[bloque,text width=20mm] (ollama) at (0,-2.4) {Ollama\\\textcolor{utemgris}{GPU, fijado}};
+  \node[almacen,draw=utemverde,text width=20mm] (proc) at (2,-2.4) {Registro de\\procedencia};
+  \node[almacen,draw=utemverde,text width=20mm] (parquet) at (3,-2.4) {Parquet\\\textcolor{utemgris}{por ramo}};
+  \draw[flujo] (canvas) -- (mcp) node[etiqueta,midway,above] {cookie};
+  \draw[flujo] (mcp) -- (vault) node[etiqueta,midway,above] {notas};
+  \draw[flujo] (web) -- (mcp) node[etiqueta,midway,right] {permitidas};
+  \draw[flujo] (pg) -- (web) node[etiqueta,midway,above] {HTTP};
+  \draw[flujo] (web.south) -- ++(0,-0.45) -| (ollama.north) node[etiqueta,pos=0.28,below] {sólo redacta};
+  \draw[flujoverde] (vault) -- (extra) node[etiqueta,midway,right] {adjuntos};
+  \draw[flujoverde] (extra) -- (lotes);
+  \draw[flujoverde] (lotes) -- (parquet) node[etiqueta,midway,right] {columnar};
+  \draw[flujoverde] (parquet) -- (proc);
+  \draw[flujoverde] (proc.west) -- ++(-0.22,0) node[etiqueta,right,xshift=-1mm] {citas} -- ++(-0.28,0) |- (pg.east);
+  \begin{scope}[on background layer]
+    \node[zona,fit=(extra)(lotes)(proc)(parquet)] (z) {};
+  \end{scope}
+  \node[zonarotulo,below=2pt of z.south east,anchor=north east] {Fase 3: lo que propone este anteproyecto};
 \end{tikzpicture}
 \end{figurautem}
 
-\begin{cuadro}{Responsabilidad e interfaz de cada tramo. Define quién responde por
-qué y por dónde se habla, que es lo que permite reemplazar una pieza sin rehacer
-el resto.}
-\begin{tabularx}{\linewidth}{@{}llX@{}}
+\begin{cuadro}{Qué está construido y qué se propone. La columna de la derecha es el alcance de
+este anteproyecto; la izquierda es el prototipo previo sobre el que se apoya.}
+\begin{tabularx}{\linewidth}{@{}XXl@{}}
 \toprule
-\rowcolor{utemazul}\cabecera{Tramo} & \cabecera{Interfaz} & \cabecera{Responsabilidad}\\
+\rowcolor{utemazul}\cabecera{Componente} & \cabecera{Responsabilidad} & \cabecera{Estado}\\
 \midrule
-\rowcolor{utemsuave}Fuentes a productor & SSH y simulador & Normalizar origen, valor, marca UTC e identificador único\\
-Productor a Kafka & Topic versionado & Retener el evento y permitir reanudar por offsets\\
-\rowcolor{utemsuave}Kafka a consumidor & Grupo y offsets & Validar, persistir y emitir la alerta\\
-Consumidor a panel & Lectura SQLite & Mostrar estado reciente y vigencia del dato\\
-\rowcolor{utemsuave}Exportador a MinIO & Parquet por fecha & Conservar el histórico inmutable y particionado\\
-Spark a PostgreSQL & S3A y JDBC & Preparar la consulta histórica de incidentes\\
+\rowcolor{utemsuave}Aplicación web y API & Acceso con roles, pantallas de material y grafo, trabajos en segundo plano & previo\\
+Puente al MCP de Canvas & Leer cursos, tareas, anuncios y archivos con una lista de herramientas acotada & previo\\
+\rowcolor{utemsuave}Vault por usuario & Ordenar el material en disco, aislado por persona & previo\\
+PostgreSQL y servicio \ruta{datos} & Único motor y único proceso que habla SQL, con migraciones append-only & previo\\
+\rowcolor{utemsuave}Ollama en contenedor & Redactar prosa a partir de pasajes dados, con la GPU del anfitrión & previo\\
+Generador de guías \LaTeX{} & Elegir fuentes, armar secciones, validar citas y compilar el PDF & previo\\
+\rowcolor{utemsuave}Asistente de chat & Decidir qué buscar en el vault y volver a buscar, mostrando qué leyó & previo\\
+Entregas y panel de adopción & Entregar en dos pasos y medir uso sin registrar contenido & previo\\
+\rowcolor{utemsuave}Extractor de texto & Convertir adjuntos en pasajes citables & previo\\
+\textbf{Almacén columnar} & Conservar el corpus en Parquet particionado por ramo y fecha & \textbf{fase 3}\\
+\rowcolor{utemsuave}\textbf{Indexador por lotes} & Construir el índice fuera del servidor, de forma idempotente & \textbf{fase 3}\\
+\textbf{Registro de procedencia} & Rastrear cada cita hasta su archivo, página y corrida & \textbf{fase 3}\\
 \bottomrule
 \end{tabularx}
 \end{cuadro}
 
-\dato{Alternativas consideradas.} Se evaluó prescindir de Kafka y que el productor
-hablara HTTP directo con el consumidor: simplifica la captura, pero obliga a
-implementar a mano cola durable, reintentos y posiciones de lectura, que es
-justamente lo que da el broker. Se evaluó también usar PostgreSQL como estado del
-panel en vez de SQLite: con un solo consumidor SQLite basta y evita un servicio
-más, pero si el panel pasara a varios lectores concurrentes PostgreSQL sería la
-opción correcta. Se mantiene SQLite y se declara esa condición de cambio.
+\dato{Alternativas consideradas.} Dejar el índice donde está, en PostgreSQL con \ruta{pg\_trgm} y
+\ruta{unaccent}, funciona y ya está medido, pero reindexar el corpus completo compite con el
+servidor por el mismo motor, y es el servidor el que tiene que responder mientras tanto. Un motor
+de búsqueda dedicado resolvería la latencia, pero agrega un servicio más y rompe la promesa del
+repositorio de tener \dato{una sola dependencia de npm}. La opción elegida —corpus columnar más
+indexación por lotes— mantiene PostgreSQL como motor de consulta y saca del camino crítico el
+trabajo pesado, que es lo que estorba.
 
-\dato{Restricciones.} Hardware: un equipo Windows con Docker Desktop y 7,7 GiB
-asignados a la VM Linux, más un anfitrión autorizado de medición; por eso las
-cargas pesadas se alternan en vez de correr juntas. Software: Kafka y Spark bajo
-Apache 2.0, MinIO comunitario bajo AGPL, PostgreSQL con su licencia propia, todas
-compatibles con el uso académico. Datos: sólo telemetría de equipos autorizados y
-sintética; el material de entrega conserva el identificador del sensor pero
-prescinde de direcciones IP y de credenciales.
+\dato{Restricciones.} \textbf{Hardware}: Windows con Docker Desktop, una RTX 3070 de 8~GiB y RAM
+ajustada; el tope de memoria del contenedor del modelo se fijó en 7~GiB midiendo, no estimando, y
+las cargas pesadas se alternan. \textbf{Software}: la imagen lleva una instalación mínima de
+\LaTeX{} de 816~MB y el código va horneado, no montado, para que lo que se prueba sea lo que se
+construyó. \textbf{Datos}: el material de clase es de quien lo escribió, vive en el vault de cada
+persona y no se versiona.
 
 \section{Metodología por etapas}
 
 \begin{enumerate}
-  \item \dato{Contrato y datos de prueba.} Fijar el esquema del evento y construir
-    los tres conjuntos de prueba (normal, anómalo, inválido) con su respuesta
-    esperada, antes de escribir el consumidor.
-  \item \dato{Captura y publicación.} Implementar productor y recolector; verificar
-    confirmaciones y tasa efectiva.
-  \item \dato{Reacción y tablero.} Implementar consumidor, regla de alerta, estado
-    de vigencia y panel; demostrar un evento completo desde la simulación hasta la
-    reacción visible.
-  \item \dato{Histórico por lotes.} Implementar la exportación diaria y el
-    procesamiento Spark; verificar los agregados contra una consulta de referencia.
-  \item \dato{Pruebas funcionales y experimentación.} Correr las pruebas de
-    resultado conocido, medir las tres métricas con repeticiones y ejecutar la
-    interrupción controlada del consumidor.
-  \item \dato{Reproducibilidad y cierre.} Dejar versiones, semillas y comandos
-    fijados; comprobar que un clon limpio reproduce el flujo y las pruebas.
+  \item \dato{Contrato del pasaje citable.} Fijar qué identifica a un pasaje —archivo, ubicación y
+    corrida de extracción— y construir el conjunto de prueba con su respuesta esperada antes de
+    tocar el almacenamiento.
+  \item \dato{Conversión a columnar.} Escribir el corpus en Parquet particionado y verificar que el
+    conjunto de identificadores no cambió.
+  \item \dato{Indexación por lotes.} Sacar el índice del servidor y demostrar su idempotencia
+    reindexando dos veces el mismo corpus.
+  \item \dato{Procedencia de las citas.} Enlazar cada cita con su pasaje y su archivo, y comprobar
+    el rastreo de punta a punta.
+  \item \dato{Experimentación.} Medir latencia, tiempo de reindexación y cobertura con
+    repeticiones, contra la línea base del índice actual.
+  \item \dato{Reproducibilidad y cierre.} Dejar versiones, migraciones y comandos fijados, y
+    comprobar que un clon limpio reproduce el flujo y las pruebas.
 \end{enumerate}
 
 \section{Métricas y criterios de éxito}
 
-\begin{cuadro}{Métricas de validación. La columna de meta es un criterio a
-contrastar, no un resultado obtenido.}
-\begin{tabularx}{\linewidth}{@{}p{29mm}Xp{33mm}@{}}
+\begin{cuadro}{Métricas de validación. La columna de meta es un criterio a contrastar, no un
+resultado obtenido.}
+\begin{tabularx}{\linewidth}{@{}p{30mm}Xp{31mm}@{}}
 \toprule
 \rowcolor{utemazul}\cabecera{Métrica y unidad} & \cabecera{Método de cálculo} & \cabecera{Meta preliminar}\\
 \midrule
-\rowcolor{utemsuave}Latencia p95, en ms & Desde la marca de adquisición hasta la de persistencia, por rango más próximo, con repeticiones por tasa & $\leq$ 1.000 ms a 20 eventos/s en régimen estable\\
-Cobertura tras interrupción, en \% & Identificadores confirmados por el broker frente a identificadores únicos procesados, comparando conjuntos & $\geq$ 99,9\,\% dentro de 90 s del reinicio\\
-\rowcolor{utemsuave}Consistencia del histórico, en \% & Alertas contadas por SQL sobre el histórico frente a los eventos fuente de una muestra conocida & 100\,\% en la muestra conocida\\
+\rowcolor{utemsuave}Latencia p95 de búsqueda, en ms & El mismo conjunto de consultas sobre el corpus completo, con repeticiones, por rango más próximo & $\leq$ 300 ms, sin empeorar respecto del índice actual\\
+Cobertura de fuentes citables, en \% & Fuentes con texto extraído frente al total de adjuntos del ramo & $\geq$ 90\,\% en un ramo con adjuntos mixtos\\
+\rowcolor{utemsuave}Trazabilidad de citas, en \% & Citas de una guía generada que se rastrean hasta archivo y ubicación & 100\,\%, y la guía falla si no\\
+Tiempo de reindexación completa, en s & Desde la lectura del corpus columnar hasta el índice utilizable, con el servidor respondiendo & Declarado y repetible; el servidor no deja de responder\\
 \bottomrule
 \end{tabularx}
 \end{cuadro}
 
-Las tres se miden con reloj monotónico dentro de cada proceso y con marcas UTC
-comparables entre procesos, declarando cuál se usa en cada caso. El p95 de la
-corrida con falla se informa aparte del p95 de régimen estable, porque mezclarlos
-describiría mal ambos.
+La trazabilidad es la métrica que no admite negociación: una guía que cita algo que no está en el
+material es peor que no tener guía, porque se estudia sobre una invención. Las otras tres son de
+infraestructura y se contrastan contra la línea base ya medida.
 
 \begin{hallazgo}[Línea base ya obtenida, no resultado de este proyecto]
-El prototipo de la Actividad 5 alcanzó cobertura de 100\,\% con cero duplicados y
-recuperó 505 identificadores pendientes en 21,17 s tras reiniciar el consumidor. Eso
-es lo que justifica fijar la meta de cobertura en 99,9\,\%: ya se sabe que el orden
-de magnitud es alcanzable con un consumidor. Las metas de latencia y consistencia
-del histórico integrado todavía no tienen medición propia.
+Estas mediciones están publicadas en el repositorio del prototipo y son las que fijan las metas de
+arriba. La elección de modelo se midió con un banco propio sobre \dato{8 modelos} y \dato{11
+secciones} de material real: \ruta{gemma4:e4b} quedó primero con 100\,\% de secciones sin inventar
+cifras y 1,1~s por sección, mientras \ruta{gemma4:12b} —más capaz en abstracto— tardó \dato{142~s}
+en una pregunta y respondió menos, porque se derrama a CPU en una tarjeta de 8~GiB: en esta máquina
+el camino no es un modelo más grande sino uno chico mejor acompañado. Un ramo de Grafos pasó de
+\dato{14 fuentes citables de 155} a tener extractor. Las \dato{201 pruebas} se corren en local
+porque la integración continua del repositorio está bloqueada por facturación.
 \end{hallazgo}
 
 \section{Resultados esperados, factibilidad y riesgos}
 
-\dato{Productos.} Un panel de estado con vigencia del dato, un histórico
-consultable por SQL, un protocolo de evidencia reproducible y un paquete que un
-tercero pueda clonar y levantar. \dato{Valor.} Operación reconoce incidentes y
-lecturas vencidas sin depender de que alguien esté mirando; mantenimiento prioriza
-inspecciones por frecuencia y máximo observado en vez de por turno.
+\dato{Productos.} Un corpus columnar particionado y regenerable, un indexador por lotes
+idempotente, un registro de procedencia consultable por SQL y un protocolo de medición que
+compara contra la línea base actual. \dato{Valor.} El estudiante obtiene guías que citan material
+que de verdad existe, sobre todo su material y no sólo los archivos que casualmente traían texto,
+y con cada afirmación rastreable hasta la lámina de donde salió.
 
-\begin{cuadro}{Riesgos y mitigaciones. Cada mitigación es una decisión de diseño
-concreta, no una intención.}
+\dato{Factibilidad.} El equipo es el mismo que ya corre los nueve servicios de Compose: no hace
+falta hardware nuevo. Las dependencias van fijadas por versión, no por \ruta{latest}. Las licencias
+son compatibles con el uso académico —la plataforma es MIT; el material de clase no lo cubre
+ninguna porque no se versiona—. El plazo son seis semanas, con un solo responsable.
+
+\begin{cuadro}{Riesgos y mitigaciones. Cada mitigación es una decisión de diseño concreta, no una
+intención.}
 \begin{tabularx}{\linewidth}{@{}XX@{}}
 \toprule
 \rowcolor{utemazul}\cabecera{Riesgo} & \cabecera{Mitigación}\\
 \midrule
-\rowcolor{utemsuave}Se cae el enlace SSH con el anfitrión y el panel muestra un valor viejo como si fuera actual & Estado de vigencia explícito: pasado el plazo la lectura se marca vencida en vez de seguir mostrándose como buena\\
-Desfase entre el reloj remoto y el local distorsiona la latencia & Registrar por separado la marca remota y la de recepción, y declarar cuál se usa en cada métrica\\
-\rowcolor{utemsuave}El histórico crece sin tope y encarece la consulta & Particionar por fecha, convertir a Parquet y definir retención desde el inicio\\
-Una reentrega tras un fallo duplica una alerta ya emitida & Identificador único por evento y escritura idempotente: la reentrega no multiplica la alerta visible\\
-\rowcolor{utemsuave}El equipo no da abasto con dos cargas pesadas a la vez & Plan de ejecución que alterna las cargas y lo declara al informar cada medición\\
+\rowcolor{utemsuave}El material de clase y el rastro de uso son datos personales de compañeros de curso & Vault, secretos y métricas se montan como volúmenes y están en \ruta{.gitignore}; no se registra contenido, sólo que la acción ocurrió; el puerto de la base no se publica ni en loopback\\
+Reindexar compite con el servidor y la plataforma deja de responder & Es justamente lo que la fase 3 separa: el indexador corre por lotes y fuera del camino de la petición, y se mide que el servidor siga respondiendo durante la reindexación\\
+\rowcolor{utemsuave}Una migración editada después de aplicada deja dos bases distintas con el mismo número & El runner se niega a arrancar si el hash de una migración aplicada cambió, y dice cuál; los archivos son append-only\\
+Un carácter de control en un adjunto tumba la compilación del PDF sin explicar por qué & Se filtran en los dos puntos, el extractor y el generador de \LaTeX{}, que es el último portón antes del PDF\\
+\rowcolor{utemsuave}El banco de modelos mide mal y la conclusión queda viciada & Ya pasó una vez, por dejar el modelo anterior residente en VRAM: ahora el banco descarga todo antes de cada candidato y se declara que la nota varía $\pm$1 a 2 puntos\\
 \bottomrule
 \end{tabularx}
 \end{cuadro}
 
 \section{Carta Gantt}
 
-\begin{figurautem}{Distribución temporal en semanas relativas a la aprobación. Las
-barras verdes son las etapas con dependencia dura con la anterior; los rombos son
-los hitos.}
+\begin{figurautem}{Distribución temporal en semanas relativas a la aprobación. Las barras verdes
+son las etapas con dependencia dura con la anterior; los rombos son los hitos.}
 \begin{tikzpicture}[x=13.5mm,y=7.5mm]
   \foreach \s in {1,...,6}{
     \node[font=\scriptsize,color=utemgris] at (\s-0.5,0.7) {S\s};
     \draw[utemborde,very thin] (\s-1,0.3) -- (\s-1,-6.3);
   }
   \draw[utemborde,very thin] (6,0.3) -- (6,-6.3);
-  % Dos recorridos en vez de una condición: el paquete ifthen no está instalado
-  % en este MiKTeX y no hace falta para distinguir dos colores.
   \foreach \y/\nombre in {%
-    1/Contrato y datos de prueba, 2/Captura y productor, 3/Reacción y tablero,
-    4/Histórico por lotes, 5/Experimentación, 6/Informe y demostración}{
+    1/Contrato del pasaje citable, 2/Conversión a columnar, 3/Indexación por lotes,
+    4/Procedencia de las citas, 5/Experimentación, 6/Informe y demostración}{
     \node[font=\scriptsize,anchor=east,color=utemtinta] at (-0.1,-\y+0.5) {\nombre};
   }
   \foreach \y/\desde/\hasta in {1/0/1, 4/3/5, 6/5/6}{
     \fill[utemazul,rounded corners=1.5pt] (\desde,-\y+0.2) rectangle (\hasta,-\y+0.8);
   }
-  \foreach \y/\desde/\hasta in {2/1/2, 3/2/4, 5/4/6}{
+  \foreach \y/\desde/\hasta in {2/1/3, 3/2/4, 5/4/6}{
     \fill[utemverde,rounded corners=1.5pt] (\desde,-\y+0.2) rectangle (\hasta,-\y+0.8);
   }
-  \foreach \x/\h in {1/1,4/2,5/3,6/4}{
+  \foreach \x/\h in {1/1,3/2,5/3,6/4}{
     \node[diamond,fill=white,draw=utemazul,line width=0.7pt,inner sep=1.1pt,
           font=\tiny] at (\x,-6.9) {\h};
   }
-  \node[font=\scriptsize,anchor=east,color=utemgris] at (0,-6.9) {Hitos};
+  \node[font=\scriptsize,anchor=east,color=utemgris] at (-0.1,-6.9) {Hitos};
 \end{tikzpicture}
 \end{figurautem}
 
-\dato{Hitos.} \textbf{H1} (S1): contrato cerrado y conjunto de prueba con respuesta
-esperada. \textbf{H2} (S4): un evento completo desde la simulación hasta la alerta
-visible en el panel. \textbf{H3} (S5): histórico exportado y verificado con consulta
-SQL. \textbf{H4} (S6): resultados reproducibles, informe y demostración.
+\dato{Hitos.} \textbf{H1} (S1): contrato del pasaje cerrado y conjunto de prueba con respuesta
+esperada. \textbf{H2} (S3): corpus convertido a columnar con el conjunto de identificadores
+verificado. \textbf{H3} (S5): índice construido por lotes, idempotente y medido contra la línea
+base. \textbf{H4} (S6): trazabilidad de citas de punta a punta, informe y demostración.
 
-\dato{Dependencias y ruta crítica.} La captura no empieza antes del contrato, y la
-experimentación no empieza antes de que la reacción y el histórico existan. La ruta
-crítica pasa por contrato, persistencia y validación: un atraso ahí corre todo lo
-demás. El responsable es el mismo integrante en todas las etapas, por lo que no hay
-paralelismo real entre ellas y la planificación las encadena en vez de superponerlas.
+\dato{Dependencias y ruta crítica.} La conversión no empieza antes del contrato, y la
+experimentación no empieza antes de que el índice exista. La ruta crítica pasa por contrato,
+conversión e indexación: un atraso ahí corre todo lo demás. El responsable es el mismo integrante
+en todas las etapas, así que no hay paralelismo real y la planificación las encadena en vez de
+superponerlas; las dos barras que se solapan comparten semana porque la segunda empieza con lo que
+la primera ya dejó escrito, no porque se trabajen a la vez.
 
 \fuentes{%
-\href{https://kafka.apache.org/documentation/}{Apache Kafka} ·
-\href{https://spark.apache.org/docs/latest/cloud-integration.html}{Spark y almacenamiento de objetos} ·
-\href{https://min.io/}{MinIO} ·
+\href{https://github.com/k0ngan/infra_mcp}{Repositorio de la plataforma, con las mediciones citadas como línea base} ·
+\href{https://modelcontextprotocol.io/}{Model Context Protocol} ·
+\href{https://docs.ollama.com/docker}{Ollama en Docker} ·
 \href{https://www.postgresql.org/docs/}{PostgreSQL} ·
-\href{https://docs.streamlit.io/}{Streamlit} ·
-\href{https://www.reactivemanifesto.org/}{The Reactive Manifesto}.
-Uso de IA: apoyo en diseño, implementación, documentación y verificación. Las cifras
-citadas como línea base provienen de ejecuciones registradas en
-\ruta{actividad-5-iot/evidencias/}; las metas de este anteproyecto se validarán con
-el protocolo aquí propuesto.}
+\href{https://parquet.apache.org/docs/}{Apache Parquet} ·
+\href{https://spark.apache.org/docs/latest/cloud-integration.html}{Spark y almacenamiento de objetos}.
+Uso de IA: apoyo en diseño, implementación, documentación y verificación. Las cifras de línea base
+provienen de ejecuciones registradas en el repositorio enlazado; las metas de la sección~5 se
+validarán con el protocolo aquí propuesto.}
 
 \end{document}
